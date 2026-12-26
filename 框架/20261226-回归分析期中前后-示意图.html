@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从成绩到通过概率，再到新样本上的表现</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,CanvasText);--dim:var(--muted-foreground,GrayText);--grid:var(--border, color-mix(in srgb,CanvasText 16%,transparent));--a:var(--chart-1,#197a9b);--b:var(--chart-2,#bd621c);--c:var(--chart-3,#598855)}
+body{margin:0 auto;max-width:850px;color:var(--ink);font:14px/1.55 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}h2{font-size:17px;margin:0 0 5px;line-height:1.45}strong{font-weight:650}p{margin:5px 0}small,.note{font-size:12px;color:var(--dim)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;align-items:center}.legend span{display:inline-flex;align-items:center;gap:5px}.legend span:before{content:"";width:15px;border-top:3px solid var(--a)}.legend span+span:before{border-top:dashed 3px var(--b)}
+svg{display:block;width:100%;height:178px;overflow:visible}svg text{font-size:11px;fill:var(--dim);font-family:inherit}output{display:block;font-size:13px;min-height:21px}b{font-weight:650}.adjust{display:flex;align-items:center;gap:12px;margin:8px 0 2px}.adjust label{white-space:nowrap}.adjust input{min-width:0;flex:1;accent-color:var(--a);cursor:pointer}hr{margin:18px 0;border:0;border-top:1px solid var(--grid)}.results{display:grid;grid-template-columns:1.14fr 1fr 1fr .64fr;gap:10px 16px;align-items:center;margin:11px 0;font-size:13px}.results>div:nth-child(4n){text-align:right}.bar{display:flex;align-items:center;gap:7px}.bar i{flex:1;height:9px;background:color-mix(in srgb,var(--dim) 10%,transparent);border-radius:2px}.bar i:before{display:block;content:'';height:100%;width:var(--pct);background:var(--a);border-radius:2px}.bar:nth-child(4n+2) i:before{background:var(--dim)}.bar span{min-width:47px;text-align:right}.head{font-size:12px;color:var(--dim)}.conclude{border-left:3px solid var(--a);padding-left:10px;margin:13px 0 7px}.n{font-size:12px;letter-spacing:.06em;color:var(--dim);padding-right:8px}
+@media(max-width:570px){.pair{grid-template-columns:1fr;gap:12px}.results{font-size:12px;gap:9px 6px;grid-template-columns:1fr 1fr 1fr .68fr}.bar{display:block}.bar i{display:block;height:6px;margin:3px 0}.bar span{display:block;text-align:left}.head{font-size:11px}.adjust{gap:6px}h2{font-size:16px}}
+</style></head><body>
+<section>
+<h2><span class="n">01</span>每周多学一小时，模型给出的答案怎么变？</h2>
+<div class="adjust"><label for="hours">每周学习 <b id="hv">4</b> 小时</label><input type="range" min="2" max="6" value="4" step="1" id="hours" aria-label="每周学习小时数"><small>拖动看预测</small></div>
+<div class="pair">
+<div><strong>期末平均分</strong><div class="legend"><span>只看时长</span><span>固定基础分为 65</span></div>
+<svg id="score" role="img" aria-label="一元拟合线斜率为5.74，基础分固定为65时多元拟合线斜率为3"></svg><output id="sout"></output></div>
+<div><strong>通过概率</strong><div class="legend"><span>基础较弱组</span><span>基础较强组</span></div>
+<svg id="prob" role="img" aria-label="两组的通过概率随时长增加，曲线的斜率会变化"></svg><output id="pout"></output></div>
+</div>
+<p class="note">两图分别取自《多元线性回归》PDF 第 5、8–9 页和《逻辑回归》第 4–5、12 页。两份教学数据不同。灰点表示观测成绩或各组实际通过比例。</p>
+</section><hr>
+<section><h2><span class="n">02</span>训练误差几乎为零，换一批数据还会领先吗？</h2>
+<p>用 4,088 个变量预测一个数值。50 条记录用于训练，另留 21 条测试。均方误差越小越好。</p>
+<div class="results" id="res"><div class="head">模型</div><div class="head">训练误差</div><div class="head">测试误差</div><div class="head">保留变量</div></div>
+<p class="conclude">在这次划分里，最小二乘把训练数据拟合得最贴，测试误差却最高。岭回归和 Lasso 的测试误差接近，保留的变量数相差很大。</p>
+<p class="note">《Lasso 回归》PDF 第 1、13 页。最小二乘取最小范数解，Lasso 按最小交叉验证误差选惩罚强度。两列条形共用 0 到 0.4 的刻度。</p>
+</section>
+<script>
+const el=id=>document.getElementById(id);
+const obs=[51,61,59,59,61,75,72,70,74,86,82,84].map((y,i)=>[1+Math.floor(i/2),y]);
+const pass=[[2,.1],[4,.35],[6,.6],[2,.2],[4,.50],[6,.80]];
+const f=x=>69.5+(x-3.5)*201/35,g=x=>59+3*x,q=x=>1/(1+Math.exp(3.43041-.66018*x)),r=x=>1/(1+Math.exp(3.43041-.66018*x-.78969));
+function plot(id,points,start,lo,hi,ticks,fn,h){
+const svg=el(id),w=Math.max(220,svg.clientWidth),right=w-14,X=x=>40+(right-40)*(x-start)/(6-start),Y=y=>139-123*(y-lo)/(hi-lo);
+svg.setAttribute('viewBox','0 0 '+w+' 178');
+let out='';
+const line=(a,b,c,d,color='grid',extra='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="var(--'+color+')" '+extra+'/>';
+const txt=(x,y,t,anc='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anc+'">'+t+'</text>';
+for(let t of ticks)out+=line(40,Y(t),right,Y(t))+txt(33,Y(t)+4,id==='prob'?t*100+'%':t,'end');
+for(let x=start;x<=6;x++)out+=txt(X(x),155,x);
+out+=txt((40+right)/2,173,'每周学习时长（小时）')+line(X(h),10,X(h),139,'dim','stroke-dasharray="2 3"');
+for(let [x,y] of points)out+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="3.6" fill="var(--dim)" opacity=".58"/>';
+fn.forEach((F,i)=>{const color=i?'b':'a';let path='';
+for(let j=0;j<=96;j++){let x=start+(6-start)*j/96;path+=(j?'L':'M')+X(x)+' '+Y(F(x))+' '}
+out+='<path d="'+path+'" fill="none" stroke="var(--'+color+')" stroke-width="2.6" '+(i?'stroke-dasharray="6 4"':'')+'/>'});
+fn.forEach((F,i)=>out+='<circle cx="'+X(h)+'" cy="'+Y(F(h))+'" r="'+(i?3.4:4.6)+'" fill="var(--'+(i?'b':'a')+')" stroke="var(--background,Canvas)" stroke-width="1"/>');
+svg.innerHTML=out;
+}
+function draw(){let h=+el('hours').value;el('hv').textContent=h;
+plot('score',obs,1,45,90,[50,60,70,80,90],[f,g],h);
+plot('prob',pass,2,0,1,[0,.25,.5,.75,1],[q,r],h);
+el('sout').innerHTML='只看时长 <b>'+f(h).toFixed(1)+'</b> 分　固定基础分 <b>'+g(h)+'</b> 分';
+el('pout').innerHTML='较弱组 <b>'+(q(h)*100).toFixed(1)+'%</b>　较强组 <b>'+(r(h)*100).toFixed(1)+'%</b>';
+}
+el('hours').addEventListener('input',draw);window.addEventListener('resize',draw);
+for(let [name,train,test,n] of [['最小二乘',0,.3761,'4,088'],['岭回归',.0421,.3622,'4,088'],['Lasso',.0431,.3554,'26']]){
+el('res').insertAdjacentHTML('beforeend','<div>'+name+'</div>'+[train,test].map(v=>'<div class="bar"><i style="--pct:'+v*250+'%"></i><span>'+(v?v.toFixed(4):'≈ 0')+'</span></div>').join('')+'<div>'+n+'</div>')}
+draw();
+</script></body></html>

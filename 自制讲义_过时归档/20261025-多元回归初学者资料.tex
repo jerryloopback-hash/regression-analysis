@@ -1,0 +1,2373 @@
+\documentclass[11pt,a4paper]{ctexart}
+
+% ==================== 页面与基础宏包 ====================
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.5cm,right=2.5cm,headheight=14.5pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,array,longtable,multirow,caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,angles,quotes,positioning,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% ==================== 字体设置（兼顾完整字库与美观） ====================
+\setCJKmainfont[BoldFont=Noto Serif CJK SC Bold,ItalicFont=AR PL UKai CN]{Noto Serif CJK SC}
+\setCJKsansfont[BoldFont=Noto Sans CJK SC Bold]{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\xeCJKDeclareCharClass{CJK}{"2460->"2473}
+
+% ==================== 颜色与超链接设置 ====================
+\definecolor{slrblue}{RGB}{28,90,153}
+\definecolor{slrbg}{RGB}{242,247,253}
+\definecolor{laorange}{RGB}{184,92,14}
+\definecolor{labg}{RGB}{254,248,240}
+\definecolor{analogygreen}{RGB}{33,120,75}
+\definecolor{analogybg}{RGB}{242,250,245}
+\definecolor{warnred}{RGB}{176,38,38}
+\definecolor{warnbg}{RGB}{253,243,243}
+\definecolor{exampurple}{RGB}{98,54,145}
+\definecolor{exambg}{RGB}{247,244,251}
+\definecolor{sumgray}{RGB}{70,80,95}
+\definecolor{sumbg}{RGB}{245,247,249}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=slrblue,
+    urlcolor=slrblue,
+    citecolor=slrblue,
+    pdftitle={从简单线性回归到多元线性回归：初学者衔接讲义},
+    pdfauthor={studySpace 回归分析课程讲义}
+}
+
+% ==================== 页眉页脚与段落排版 ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}从简单线性回归到多元线性回归：初学者衔接讲义}
+\fancyhead[R]{\small\color{gray}\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{2em}
+\linespread{1.22}
+\allowdisplaybreaks[3]
+
+% ==================== 自定义彩色模块框 ====================
+\newtcolorbox{recallbox}[1][]{
+    enhanced, breakable,
+    colback=slrbg, colframe=slrblue,
+    boxrule=0.6pt, leftrule=3.2pt, arc=2pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt,
+    fonttitle=\bfseries\sffamily,
+    title={【回忆一元】#1}
+}
+
+\newtcolorbox{labox}[1][]{
+    enhanced, breakable,
+    colback=labg, colframe=laorange,
+    boxrule=0.6pt, leftrule=3.2pt, arc=2pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt,
+    fonttitle=\bfseries\sffamily,
+    title={【线代小灶】#1}
+}
+
+\newtcolorbox{analogybox}[1][]{
+    enhanced, breakable,
+    colback=analogybg, colframe=analogygreen,
+    boxrule=0.6pt, leftrule=3.2pt, arc=2pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt,
+    fonttitle=\bfseries\sffamily,
+    title={【类比脚手架】#1}
+}
+
+\newtcolorbox{warnbox}[1][]{
+    enhanced, breakable,
+    colback=warnbg, colframe=warnred,
+    boxrule=0.6pt, leftrule=3.2pt, arc=2pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt,
+    fonttitle=\bfseries\sffamily,
+    title={【易错提醒】#1}
+}
+
+\newtcolorbox{exambox}[1][]{
+    enhanced, breakable,
+    colback=exambg, colframe=exampurple,
+    boxrule=0.6pt, leftrule=3.2pt, arc=2pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt,
+    fonttitle=\bfseries\sffamily,
+    title={【贯穿算例】#1}
+}
+
+\newtcolorbox{sumbox}[1][]{
+    enhanced, breakable,
+    colback=sumbg, colframe=sumgray,
+    boxrule=0.6pt, leftrule=3.2pt, arc=2pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt,
+    fonttitle=\bfseries\sffamily,
+    title={【小结与对照】#1}
+}
+
+% ==================== 常用数学记号宏 ====================
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\SE}{\mathrm{SE}}
+\newcommand{\corr}{\mathrm{corr}}
+\newcommand{\SST}{\mathrm{SST}}
+\newcommand{\SSR}{\mathrm{SSR}}
+\newcommand{\SSE}{\mathrm{SSE}}
+\newcommand{\MSR}{\mathrm{MSR}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\one}{\mathbf{1}}
+
+% ==================== 标题信息 ====================
+\title{\textbf{\LARGE 从简单线性回归到多元线性回归}\\[0.4em]
+\large —— 面向已掌握一元回归、线性代数基础薄弱同学的衔接讲义}
+\author{基于《简单线性回归：估计、分布与统计推断》笔记一脉相承编写}
+\date{2026 年 10 月}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+很多同学把简单线性回归（一元回归）学得很扎实：求导解正规方程、把 $\widehat{\beta}_1$ 写成 $Y_i$ 的线性组合求分布、用正交分解理解为什么残差平方和要除以 $n-2$、证明最大似然估计与最小二乘一致、构造 $t$ 检验与预测区间、写出 ANOVA 表和 $F$ 检验。可是一翻开多元回归讲义，满页的矩阵转置、逆矩阵和子空间投影扑面而来，如果线性代数已经忘得差不多了，很容易产生一种错觉——好像多元回归是一门完全陌生的课。
+
+其实恰好相反：\textbf{从一元到多元，统计推断的逻辑链条几乎原样继承}。真正发生变化的只有三件事：第一，为了同时处理多个自变量，我们把“求和号与标量除法”升级成了“向量与逆矩阵”；第二，回归系数的含义从“总关联”变成了“控制其他变量不变时的偏效应”；第三，在一元回归里恰好重合的几件事（例如整体 $F = t^2$、$R^2 = r^2$），到了多元回归里分了家。
+
+这份讲义不假定你还记得线性代数。我们走一条\textbf{“先不用矩阵看清新现象，再用矩阵打包推广”}的路线：凡是一元回归笔记里已经证过的思路，我们都先把它唤醒，再一步不跳地搬到多元场景；凡是第一次用到的线性代数工具，都用随用随讲的“线代小灶”补齐，并且每写完一个矩阵公式，立刻代回 $p=1$（一元回归）核对它是不是你熟悉的老朋友。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ====================================================================
+\section*{第 0 章\quad 先抓住全局：一元到多元，什么没变、什么变了？}
+\addcontentsline{toc}{section}{第 0 章\quad 先抓住全局：一元到多元，什么没变、什么变了？}
+\markboth{第 0 章\quad 先抓住全局}{}
+% ====================================================================
+
+\subsection*{0.1\quad 一元回归的“六步主线”，在多元里一步都没改}
+
+在你的《简单线性回归》笔记第 0 节，整章内容被浓缩成了一条清晰的六步链条，并且点出了贯穿始终的两根主梁——\textbf{“线性组合用于求分布，正交性用于消掉交叉项”}。
+
+到了多元回归，我们要回答的核心问题依然只有两个：\textbf{怎样拟合一个线性模型？怎样衡量这个模型及其预测的不确定性？} 那条六步链条也完全没有变，只是把“一条直线（2 个参数）”换成了“一个平面或超平面（$p+1$ 个参数）”：
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.6cm,
+    stepbox/.style={rectangle, rounded corners=3pt, draw=slrblue, fill=slrbg, thick, text width=13.8cm, inner sep=6pt, font=\small}
+]
+\node[stepbox] (s1) {\textbf{第 1 步（最小二乘估计）：}最小化残差平方和 $Q$，求导（或用正交性）得到正规方程，解出系数估计量 $\widehat{\beta}$。\\
+\textcolor{slrblue}{一元：}解 2 个方程得 $\widehat{\beta}_1 = S_{xy}/S_{xx},\ \widehat{\beta}_0 = \bar{Y}-\widehat{\beta}_1\bar{x}$ \quad $\longrightarrow$ \quad \textcolor{laorange}{多元：}解 $p+1$ 个方程得 $\widehat{\beta} = (X^T X)^{-1}X^T Y$。};
+
+\node[stepbox, below=of s1] (s2) {\textbf{第 2 步（线性组合求矩）：}把估计量写成观测值 $Y$ 的线性组合，利用二阶矩假设求期望、方差和协方差。\\
+\textcolor{slrblue}{一元：}$\widehat{\beta}_1 = \sum c_i Y_i \implies \Var(\widehat{\beta}_1) = \sigma^2 \sum c_i^2 = \sigma^2/S_{xx}$ \quad $\longrightarrow$ \quad \textcolor{laorange}{多元：}$\widehat{\beta} = CY \implies \Cov(\widehat{\beta}) = \sigma^2 CC^T = \sigma^2(X^T X)^{-1}$。};
+
+\node[stepbox, below=of s2] (s3) {\textbf{第 3 步（正态与卡方分布）：}加上正态误差假设，由正交坐标分解得到 $\widehat{\beta}$ 的正态分布、$\SSE/\sigma^2$ 的卡方分布及二者独立。\\
+\textcolor{slrblue}{一元：}拟合占去 2 个方向，剩 $n-2$ 个自由度 \quad $\longrightarrow$ \quad \textcolor{laorange}{多元：}拟合占去 $p+1$ 个方向，剩 $n-p-1$ 个自由度。};
+
+\node[stepbox, below=of s3] (s4) {\textbf{第 4 步（构造 $t$ 统计量）：}利用“标准正态 $\div \sqrt{\text{卡方}/\text{自由度}}$ 且分子分母独立”，把未知的 $\sigma$ 替换成 $S = \sqrt{\MSE}$。\\
+\textcolor{slrblue}{一元：}$(\widehat{\beta}_1 - \beta_1)/\SE(\widehat{\beta}_1) \sim t_{n-2}$ \quad $\longrightarrow$ \quad \textcolor{laorange}{多元：}$(\widehat{\beta}_j - \beta_j)/\SE(\widehat{\beta}_j) \sim t_{n-p-1}$。};
+
+\node[stepbox, below=of s4] (s5) {\textbf{第 5 步（预测与两类区间）：}对给定新点 $x_h$，求平均响应估计 $\widehat{\mu}_h$ 的置信区间，以及新观测 $Y_h^{\mathrm{new}}$ 的预测区间。\\
+\textcolor{slrblue}{一元：}方差分别是 $\sigma^2 h_h$ 与 $\sigma^2(1+h_h)$ \quad $\longrightarrow$ \quad \textcolor{laorange}{多元：}公式完全同形，其中杠杆值 $h_h = x_h^T(X^T X)^{-1}x_h$。};
+
+\node[stepbox, below=of s5] (s6) {\textbf{第 6 步（正交分解与 $F$ 检验）：}利用残差与拟合值正交（勾股定理）分解 $\SST = \SSR + \SSE$，构造 ANOVA 与 $F$ 检验。\\
+\textcolor{slrblue}{一元：}$F \sim F_{1,n-2}$ 且 $F = t^2$ \quad $\longrightarrow$ \quad \textcolor{laorange}{多元：}整体 $F \sim F_{p,n-p-1}$，新增比较两个模型的“部分 $F$ 检验”。};
+
+\draw[-{Stealth[length=2.5mm]}, thick, slrblue] (s1.south) -- (s2.north);
+\draw[-{Stealth[length=2.5mm]}, thick, slrblue] (s2.south) -- (s3.north);
+\draw[-{Stealth[length=2.5mm]}, thick, slrblue] (s3.south) -- (s4.north);
+\draw[-{Stealth[length=2.5mm]}, thick, slrblue] (s4.south) -- (s5.north);
+\draw[-{Stealth[length=2.5mm]}, thick, slrblue] (s5.south) -- (s6.north);
+\end{tikzpicture}
+\end{center}
+
+更让人安心的是，你的《简单线性回归》笔记其实已经悄悄给你埋下了三处多元回归的“彩蛋”：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=2pt]
+    \item 笔记第 3.2 节末尾写过一句：$\Cov(a^T Y, c^T Y) = a^T(\sigma^2 I)c$。这就是多元回归求整个协方差矩阵的核心公式；
+    \item 笔记第 4.2 节用两个互相垂直的单位向量 $u_0, u_1$ 加上补全的 $u_2, \dots, u_{n-1}$ 证明了 $\SSE/\sigma^2 \sim \chi^2_{n-2}$ 和独立性。到了多元，不过是把 $u_0, u_1$ 扩充成 $u_0, u_1, \dots, u_p$，证明过程连标点符号都不用怎么改；
+    \item 笔记第 4.2 节最后一段直接写出了 $\widehat{Y} = HY$、$e = (I-H)Y$，其中 $H = X(X^T X)^{-1}X^T$。这正是多元回归的“帽子矩阵”。
+\end{enumerate}
+
+\subsection*{0.2\quad 全局鸟瞰表：哪些直接继承？哪些变了？}
+
+为了让你在阅读后续章节时心里有张地图，我们把一元到多元的全部知识点按“直接继承”“升级改写”“全新概念”分成三类列在表 \ref{tab:overview} 中。
+
+\begin{table}[htbp]
+\centering
+\caption{从简单线性回归到多元回归的全局对照表}
+\label{tab:overview}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{p{2.3cm}p{4.8cm}p{5.1cm}c}
+\toprule
+\textbf{知识模块} & \textbf{简单线性回归（一元，$p=1$）} & \textbf{多元线性回归（一般 $p$ 个自变量）} & \textbf{关系} \\
+\midrule
+模型与两层假设 & $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$；二阶矩假设 + 正态独立假设 & $Y = X\beta + \varepsilon$；$\E(\varepsilon)=0, \Cov(\varepsilon)=\sigma^2 I$ + $\varepsilon \sim N(0,\sigma^2 I)$ & 直接继承 \\
+最小二乘目标 & $Q(b_0,b_1) = \sum_{i=1}^n (Y_i - b_0 - b_1 x_i)^2$ & $Q(b) = \|Y - Xb\|^2 = (Y-Xb)^T(Y-Xb)$ & 直接继承 \\
+正规方程与解 & 2 个方程；$\widehat{\beta}_1 = S_{xy}/S_{xx}$ & $X^T X b = X^T Y$；$\widehat{\beta} = (X^T X)^{-1}X^T Y$ & 语言升级 \\
+可识别条件 & $S_{xx} > 0$（$x_i$ 不全相同） & $X$ 列满秩（没有哪一列能被其他列线性拼出） & 重要扩展 \\
+残差正交性质 & $\sum e_i = 0,\ \sum x_i e_i = 0$ & $X^T e = 0$（残差与 $\one$ 及每个自变量列都垂直） & 直接继承 \\
+系数的含义 & $x$ 每增 1 单位，$Y$ 的总平均变化 & \textbf{控制其他变量不变}时，$x_j$ 增 1 单位的\textbf{偏效应} & \textcolor{warnred}{\textbf{本质变化}} \\
+估计量的分布 & $\widehat{\beta}_1 \sim N(\beta_1, \sigma^2/S_{xx})$ & $\widehat{\beta} \sim N(\beta, \sigma^2(X^T X)^{-1})$ & 语言升级 \\
+误差方差估计 & $S^2 = \SSE/(n-2)$，$\SSE/\sigma^2 \sim \chi^2_{n-2}$ & $S^2 = \SSE/(n-p-1)$，$\SSE/\sigma^2 \sim \chi^2_{n-p-1}$ & 直接继承 \\
+MLE 与 OLS & $\widehat{\beta}_{\mathrm{MLE}} = \widehat{\beta}_{\mathrm{OLS}}$，$\widehat{\sigma}^2_{\mathrm{MLE}} = \SSE/n$ & $\widehat{\beta}_{\mathrm{MLE}} = \widehat{\beta}_{\mathrm{OLS}}$，$\widehat{\sigma}^2_{\mathrm{MLE}} = \SSE/n$ & 直接继承 \\
+单系数 $t$ 推断 & $(\widehat{\beta}_1-\beta_1)/(S/\sqrt{S_{xx}}) \sim t_{n-2}$ & $(\widehat{\beta}_j-\beta_j)/\SE(\widehat{\beta}_j) \sim t_{n-p-1}$ & 直接继承 \\
+预测与两类区间 & $h_h = \frac{1}{n} + \frac{(x_h-\bar{x})^2}{S_{xx}}$；PI 根号内多 1 & $h_h = x_h^T(X^T X)^{-1}x_h$；PI 根号内同样多 1 & 直接继承 \\
+$F$ 检验与 $t$ 检验 & $F = t^2$，整体检验与斜率检验是同一件事 & \textbf{分家}：$t$ 管单个、整体 $F$ 管全部、\textbf{部分 $F$ 管一组} & \textcolor{warnred}{\textbf{本质变化}} \\
+决定系数 $R^2$ & $R^2 = \SSR/\SST = r_{xy}^2$ & $R^2 = [\corr(Y,\widehat{Y})]^2$；加变量不减，需用\textbf{调整 $R^2$} & \textcolor{warnred}{\textbf{本质变化}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{0.3\quad 必读提醒：关于参数个数 $p$ 的两种符号口径}
+
+在进入正文前，有一件极其重要的小事必须先对齐，否则你在看不同教材、不同老师的讲义或做习题时，会发现公式里的自由度有时写 $n-p-1$，有时写 $n-p$，很容易把人搞糊涂。
+
+\begin{warnbox}[$p$ 到底算不算截距？两种口径的换算]
+统计学教材和讲义在记号 $p$ 上分为两大阵营，它们说的完全是同一个数学事实，只是字母 $p$ 的定义差了 1：
+\begin{enumerate}[label=\textbf{口径 \arabic*}：, leftmargin=4.2em, topsep=3pt, itemsep=3pt]
+    \item \textbf{$p$ 表示“自变量（预测变量）的个数”}（课程英文讲义 \texttt{Ch3\_Linear\_Regression.pdf} 与 ISLR 教材采用）。\\
+    此时模型写为 $Y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \varepsilon_i$。加上截距 $\beta_0$ 后，\textbf{未知回归系数一共有 $p+1$ 个}，设计矩阵 $X$ 的大小是 $n \times (p+1)$，残差自由度是 $\mathbf{n - p - 1}$，整体 $F$ 检验的自由度是 $\mathbf{(p,\, n-p-1)}$。
+    \item \textbf{$p$ 表示“未知回归系数的总个数（含截距）”}（部分中文矩阵回归讲义如《多元回归\_ch》采用）。\\
+    此时如果含截距，自变量其实只有 $p-1$ 个，设计矩阵 $X$ 的大小是 $n \times p$，残差自由度写作 $\mathbf{n - p}$，整体 $F$ 检验的自由度写作 $\mathbf{(p-1,\, n-p)}$。
+\end{enumerate}
+\textbf{本讲义统一采用【口径 1】（$p$ = 自变量个数，参数共 $p+1$ 个，残差自由度 $n-p-1$）}。原因很简单：当自变量个数 $p=1$ 时，它就是简单线性回归，此时 $n - p - 1 = n - 1 - 1 = n - 2$，和你脑子里烂熟的“除以 $n-2$”无缝对接！
+
+\smallskip
+\noindent\textbf{万一做题遇到口径 2 怎么办？}只需记住一句话，永远不会错：
+\[
+\boxed{\text{残差自由度} = \text{样本量 } n - \text{模型中需要估计的回归系数总个数（含截距）}}
+\]
+在附录 B 的公式总表中，我们会把两种口径并排写出来供你随时核对。
+\end{warnbox}
+
+\subsection*{0.4\quad 全文贯穿算例：8 名学生的期末成绩数据}
+
+为了不让公式悬在半空，我们在全文从头到尾使用同一组精心构造的 $n=8$、$p=2$ 的小数据（表 \ref{tab:running_data}）。在这组数据里，我们研究学生的\textbf{期末总评成绩 $Y$}（满分 100 分）与两个自变量的关系：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item $x_1$：\textbf{每周自主刷题时长}（单位：小时）；
+    \item $x_2$：\textbf{入学摸底测试等级分}（单位：分，满分 10 分，反映原有的数学基础）。
+\end{itemize}
+
+\begin{exambox}[全文使用的 8 名学生数据（所有手算结果均为精确整数或简单分数）]
+\begin{center}
+\captionof{table}{8 名学生的刷题时长 $x_1$、摸底基础 $x_2$ 与期末成绩 $Y$ 原始及中心化数据}
+\label{tab:running_data}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{cccccccccc}
+\toprule
+学生编号 $i$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & \textbf{样本均值} \\
+\midrule
+刷题时长 $x_{i1}$ & $3$ & $5$ & $3$ & $7$ & $5$ & $9$ & $7$ & $9$ & $\bar{x}_1 = 6$ \\
+摸底基础 $x_{i2}$ & $2$ & $2$ & $3$ & $3$ & $5$ & $5$ & $6$ & $6$ & $\bar{x}_2 = 4$ \\
+期末成绩 $Y_i$    & $64$ & $70$ & $65$ & $77$ & $83$ & $95$ & $90$ & $96$ & $\bar{Y} = 80$ \\
+\midrule
+中心化 $z_{i1} = x_{i1}-\bar{x}_1$ & $-3$ & $-1$ & $-3$ & $1$ & $-1$ & $3$ & $1$ & $3$ & $\sum z_{i1} = 0$ \\
+中心化 $z_{i2} = x_{i2}-\bar{x}_2$ & $-2$ & $-2$ & $-1$ & $-1$ & $1$ & $1$ & $2$ & $2$ & $\sum z_{i2} = 0$ \\
+中心化 $Y_i - \bar{Y}$             & $-16$ & $-10$ & $-15$ & $-3$ & $3$ & $15$ & $10$ & $16$ & $\sum (Y_i-\bar{Y}) = 0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+这组数据的数字经过专门设计：均值、中心化平方和、回归系数、残差、甚至误差标准差估计量 $S$ 全都是\textbf{精确的整数}！你可以随时拿一支笔在草稿纸上验证每一个公式。
+\end{exambox}
+
+\newpage
+% ====================================================================
+\section{为什么一元回归不够用？多元模型怎么写？}
+\markboth{第 1 章\quad 为什么一元回归不够用？}{}
+% ====================================================================
+
+\subsection{一元回归看见了什么，又把什么混在了一起？}
+
+假设我们现在还没有学多元回归，手里只有表 \ref{tab:running_data} 中的“每周刷题时长 $x_1$”和“期末成绩 $Y$”两列数据。按照你在《简单线性回归》笔记第 1.2 节与第 2.1 节的做法，我们会立刻计算中心化平方和与交叉乘积和：
+\begin{align*}
+S_{11} &= \sum_{i=1}^8 (x_{i1} - \bar{x}_1)^2 = (-3)^2 + (-1)^2 + (-3)^2 + 1^2 + (-1)^2 + 3^2 + 1^2 + 3^2 = 40, \\
+S_{1y} &= \sum_{i=1}^8 (x_{i1} - \bar{x}_1)(Y_i - \bar{Y}) = (-3)(-16) + (-1)(-10) + (-3)(-15) + 1(-3) \\[-0.3em]
+       &\phantom{= \sum_{i=1}^8 (x_{i1} - \bar{x}_1)(Y_i - \bar{Y}) = } + (-1)(3) + 3(15) + 1(10) + 3(16) = 200.
+\end{align*}
+为了和后面的多元回归系数区分开，我们给一元回归算出来的系数戴上一顶波浪帽 $\widetilde{\beta}$。由一元 OLS 公式：
+\[
+\widetilde{\beta}_1 = \frac{S_{1y}}{S_{11}} = \frac{200}{40} = 5, \qquad \widetilde{\beta}_0 = \bar{Y} - \widetilde{\beta}_1 \bar{x}_1 = 80 - 5 \times 6 = 50.
+\]
+只看这条一元回归直线 $\widehat{Y} = 50 + 5 x_1$，结论似乎非常漂亮：刷题时长 $x_1$ 每增加 1 小时，期末成绩平均提高 $5$ 分。
+
+但是，如果我们把表 \ref{tab:running_data} 里的第二行数据——入学摸底基础分 $x_2$——遮住的布揭开，仔细看一眼每对学生，就会发现一个扎心的事实：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 平时刷题时间长的同学（比如 6 号、7 号、8 号，$x_1$ 为 $7\sim 9$ 小时），恰好看上去也是入学基础就很好的同学（$x_2$ 为 $5\sim 6$ 分）；
+    \item 平时刷题时间短的同学（比如 1 号、2 号、3 号，$x_1$ 为 $3\sim 5$ 小时），入学基础分本身也偏低（$x_2$ 为 $2\sim 3$ 分）。
+\end{itemize}
+换句话说，当我们在一元回归里比较“刷题 9 小时的学生”和“刷题 3 小时的学生”时，我们\textbf{并不是在做一场公平的比较}：前者的期末成绩比后者高，到底是因为他每周多刷了 6 小时题，还是因为他本来底子就好？一元回归分不清这两件事，它把“底子好带来的加分”也顺手记在了“刷题时长”的功劳簿上！
+
+那怎样才能看清“纯粹由刷题带来的提升”呢？最自然的想法是：\textbf{找入学基础 $x_2$ 相同的同学内部做比较}！我们看表 \ref{tab:running_data}：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 1 号与 2 号同学：摸底基础都是 $x_2 = 2$ 分。2 号比 1 号每周多刷 2 小时题（$5-3=2$），成绩高了 $70-64 = 6$ 分，平均每多刷 1 小时提高 $\mathbf{3}$ 分；
+    \item 3 号与 4 号同学：摸底基础都是 $x_2 = 3$ 分。4 号比 3 号每周多刷 4 小时题（$7-3=4$），成绩高了 $77-65 = 12$ 分，平均每多刷 1 小时也是提高 $\mathbf{3}$ 分；
+    \item 5 号与 6 号同学：摸底基础都是 $x_2 = 5$ 分。6 号比 5 号每周多刷 4 小时题（$9-5=4$），成绩高了 $95-83 = 12$ 分，平均每多刷 1 小时还是提高 $\mathbf{3}$ 分；
+    \item 7 号与 8 号同学：摸底基础都是 $x_2 = 6$ 分。8 号比 7 号每周多刷 2 小时题（$9-7=2$），成绩高了 $96-90 = 6$ 分，平均每多刷 1 小时依然是提高 $\mathbf{3}$ 分！
+\end{itemize}
+
+看到了吗？一旦我们把摸底基础 $x_2$ \textbf{按住不动}，刷题时长 $x_1$ 每增加 1 小时，成绩其实只提高 \textbf{$3$ 分}，而不是一元回归算出来的 $5$ 分！那多出来的 $5 - 3 = 2$ 分是从哪儿冒出来的？正是因为刷题越多的同学往往基础也越高，基础 $x_2$ 的作用“借道”混进了 $x_1$ 的一元斜率里。
+
+这就是我们为什么要从一元回归走向多元回归：\textbf{把多个自变量同时放进同一个模型里，把各自的作用拆开，算清“在控制其他变量不变的前提下，某一个变量单独变动 1 个单位所带来的平均变化”}。
+
+\subsection{多元线性回归模型与两层假设}
+
+\begin{recallbox}[笔记 §1.1 的模型与两层假设]
+在简单线性回归中，我们对第 $i$ 个观测写下模型 $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$（$i=1,\dots,n$），并且严格区分了两层假设：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=1pt]
+    \item \textbf{基本二阶矩假设：}$\E(\varepsilon_i) = 0$，$\Var(\varepsilon_i) = \sigma^2$（同方差），$\Cov(\varepsilon_i, \varepsilon_j) = 0$（$i\neq j$，互不相关）。这层假设已经足够推出 OLS 估计量的无偏性、方差公式，以及 $S^2$ 的无偏性。
+    \item \textbf{正态推断假设：}$\varepsilon_1, \dots, \varepsilon_n \stackrel{\mathrm{iid}}{\sim} N(0, \sigma^2)$。只有推导精确的正态分布、卡方分布、$t$ 分布和 $F$ 分布时，才需要用到这一层假设。
+\end{enumerate}
+\end{recallbox}
+
+现在把自变量从 1 个扩充到 $p$ 个。对于第 $i$ 个样本（$i = 1, 2, \dots, n$），它有 $p$ 个已知的设计点（自变量观测值）$x_{i1}, x_{i2}, \dots, x_{ip}$ 和一个随机响应变量 $Y_i$。\textbf{多元线性回归模型（Multiple Linear Regression, MLR）}写为：
+\begin{equation}
+\label{eq:mlr_scalar}
+Y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \dots + \beta_p x_{ip} + \varepsilon_i, \qquad i = 1, 2, \dots, n.
+\end{equation}
+请留意双下标 $x_{ij}$ 的读法：\textbf{第一个下标 $i$ 代表“第 $i$ 个人（第 $i$ 行样本）”，第二个下标 $j$ 代表“第 $j$ 个特征（第 $j$ 列自变量）”}。当 $p=1$ 时，$x_{i1}$ 就是一元回归里的 $x_i$，式 \eqref{eq:mlr_scalar} 一字不差地退化为简单线性回归。
+
+模型的\textbf{两层假设与简单线性回归完全相同，连一个字都不用改}：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item \textbf{第一层（基本二阶矩假设）：}对所有 $i=1,\dots,n$，$\E(\varepsilon_i) = 0$，$\Var(\varepsilon_i) = \sigma^2$，且当 $i \neq j$ 时 $\Cov(\varepsilon_i, \varepsilon_j) = 0$。
+    \item \textbf{第二层（正态推断假设）：}$\varepsilon_1, \dots, \varepsilon_n \stackrel{\mathrm{iid}}{\sim} N(0, \sigma^2)$。
+\end{itemize}
+同样沿用一元笔记第 1 节的约定：大写 $Y_i$ 表示抽样前的随机变量，小写 $y_i$ 表示实际观测到的数值；如果自变量 $x_{ij}$ 本身也是随机采集的，那么全文的推导与推断都理解为\textbf{给定全部自变量观测值之后的条件分析}；并且默认样本量大于参数个数，即 $n > p + 1$。
+
+\subsection{系数的准确含义：偏回归系数（偏效应）}
+
+在模型 \eqref{eq:mlr_scalar} 中，取两边的期望（利用 $\E(\varepsilon_i)=0$），得到给定自变量 $x_h = (x_{h1}, \dots, x_{hp})$ 时的真实平均响应函数：
+\[
+\mu(x_{h1}, \dots, x_{hp}) \equiv \E(Y \mid x_{h1}, \dots, x_{hp}) = \beta_0 + \beta_1 x_{h1} + \dots + \beta_j x_{hj} + \dots + \beta_p x_{hp}.
+\]
+为什么我们把多元回归里的 $\beta_j$（$j=1,\dots,p$）叫做\textbf{偏回归系数（partial regression coefficient）}？“偏”字来自多元微积分里的“偏导数（partial derivative）”——也就是把其他所有自变量 $x_{hk}$（$k \neq j$）全都当成常数锁死，只让第 $j$ 个自变量 $x_{hj}$ 增加 1 个单位，看平均响应变化多少：
+\[
+\mu(x_{h1}, \dots, x_{hj} + 1, \dots, x_{hp}) - \mu(x_{h1}, \dots, x_{hj}, \dots, x_{hp}) = \beta_j, \qquad \text{即} \qquad \beta_j = \frac{\partial \E(Y \mid x_1,\dots,x_p)}{\partial x_j}.
+\]
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item \textbf{截距 $\beta_0$ 的含义：}当所有自变量同时取零（$x_1 = x_2 = \dots = x_p = 0$）时的真实平均响应 $\E(Y \mid x_1=0,\dots,x_p=0)$。和一元笔记第 6.3 节提醒的一样，如果 $(0,\dots,0)$ 远离实际数据的观测范围，$\beta_0$ 仅仅是把回归面定位在正确高度上的数学锚点，强行赋予它现实解释往往没有意义（例如摸底测试 0 分且完全不刷题的虚构学生）。
+    \item \textbf{斜率 $\beta_j$ 的含义：}\textbf{在模型中包含的其他自变量保持不变的条件下}，$x_j$ 每增加 1 个单位，$Y$ 的真实均值变化 $\beta_j$ 个单位。
+\end{itemize}
+
+\begin{warnbox}[“多元斜率”必须自带身份证：你控制了谁？]
+在一元回归里，我们可以直接说“$x_1$ 的斜率是 $5$”。但在多元回归里，脱离了“模型里还放了哪些其他变量”去谈 $\beta_1$，是没有意义的。
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 在模型 $Y = \beta_0 + \beta_1 x_1 + \varepsilon$ 中，$\beta_1$ 是未控制任何变量时的总关联斜率；
+    \item 在模型 $Y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \varepsilon$ 中，$\beta_1$ 是控制 $x_2$ 后的偏斜率；
+    \item 如果再加入第三个变量 $x_3$（例如出勤率），$\beta_1$ 的含义又变成了“同时控制 $x_2$ 和 $x_3$ 后的偏斜率”，数值通常还会再变！
+\end{itemize}
+\end{warnbox}
+
+\subsection{多说一句：“线性回归”的“线性”到底指什么？}
+
+很多初学者看到“多元线性回归”，会以为自变量只能是一次方 $x_1, x_2$，只能画平面、不能画弯曲的面。其实，统计学里“线性回归模型”的“线性”，指的是\textbf{对未知参数 $\beta_0, \beta_1, \dots, \beta_p$ 是线性的}（参数只以一次方出现，没有 $\beta_1^2$、$\beta_1 \beta_2$ 或 $e^{\beta_1 x}$），至于自变量长什么样完全不受限制！
+
+例如，下面三个模型在统计学家眼里，\textbf{全都是标准的多元线性回归模型}：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=2pt]
+    \item \textbf{多项式回归：}$Y_i = \beta_0 + \beta_1 x_i + \beta_2 x_i^2 + \varepsilon_i$。只需令 $x_{i1} = x_i$、$x_{i2} = x_i^2$，它就是 $p=2$ 的二元线性回归！
+    \item \textbf{带交互项的模型：}$Y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \beta_3 (x_{i1}x_{i2}) + \varepsilon_i$。只需把乘积 $x_{i1}x_{i2}$ 当成第三列已知数字 $x_{i3}$，它就是 $p=3$ 的三元线性回归！
+    \item \textbf{对自变量做函数变换：}$Y_i = \beta_0 + \beta_1 \log(x_{i1}) + \beta_2 \sqrt{x_{i2}} + \varepsilon_i$。一旦数据观测完毕，$\log(x_{i1})$ 和 $\sqrt{x_{i2}}$ 都只是两列已知的常数。
+\end{enumerate}
+理解了这一点，你就会明白：把多元线性回归这套工具学通，你手里能拟合的模型远不止平直的超平面，还包括大量曲线和曲面。
+
+\newpage
+% ====================================================================
+\section{先不用矩阵做一遍：$p=2$ 的最小二乘与四大新现象}
+\markboth{第 2 章\quad 先不用矩阵做一遍：$p=2$ 的最小二乘}{}
+% ====================================================================
+
+为什么我们要专门花一章，在\textbf{完全不用矩阵}的情况下，只靠你在一元回归里已经会用的“求导 + 中心化求和号 + 解二元一次方程组”，先把两个自变量（$p=2$）的模型推到底？
+
+因为多元回归里所有最核心、最容易让人困惑的\textbf{新统计现象}——为什么多元斜率不等于一元斜率？什么是“先剔除其他变量再做一元回归”？漏掉变量会产生什么偏差？为什么自变量相关会让方差膨胀？——在 $p=2$ 时就已经百分之百地展现出来了！如果一上来就用矩阵符号 $(X^T X)^{-1}X^T Y$，你会同时面对“不熟悉的线性代数”和“不熟悉的统计现象”两座大山；现在我们把它们拆开：\textbf{第 2 章用你最熟悉的初等代数把新统计现象彻底看穿，第 3 章再学怎么用矩阵把同样的算式写得更简短}。
+
+\subsection{对三个系数求导，得到三条正规方程}
+
+\begin{recallbox}[笔记 §2.1 的求导与中心化技巧]
+在一元回归里，我们最小化 $Q(b_0,b_1) = \sum_{i=1}^n (Y_i - b_0 - b_1 x_i)^2$。分别对 $b_0, b_1$ 求偏导并令其为 0，得到两条正规方程：
+\[
+\sum_{i=1}^n (Y_i - b_0 - b_1 x_i) = 0, \qquad \sum_{i=1}^n x_i (Y_i - b_0 - b_1 x_i) = 0.
+\]
+你的笔记里最漂亮的一步是：先由第一式解出 $b_0 = \bar{Y} - b_1 \bar{x}$，再代回第二式，利用中心化恒等式把方程化简成了清爽的 $S_{xx} \widehat{\beta}_1 = S_{xy}$。
+\end{recallbox}
+
+现在我们有 $p=2$ 个自变量 $x_{i1}, x_{i2}$。设候选系数为 $b_0, b_1, b_2$，残差平方和目标函数为：
+\begin{equation}
+\label{eq:Q_p2}
+Q(b_0, b_1, b_2) = \sum_{i=1}^n (Y_i - b_0 - b_1 x_{i1} - b_2 x_{i2})^2.
+\end{equation}
+最小化后的最优解记为 $\widehat{\beta}_0, \widehat{\beta}_1, \widehat{\beta}_2$，对应的拟合值与残差记为：
+\[
+\widehat{Y}_i = \widehat{\beta}_0 + \widehat{\beta}_1 x_{i1} + \widehat{\beta}_2 x_{i2}, \qquad e_i = Y_i - \widehat{Y}_i.
+\]
+完全照搬一元笔记 §2.1 的做法，我们对 $b_0, b_1, b_2$ 分别求偏导数并令其等于 0（注意括号内对 $b_0$ 的导数是 $-1$，对 $b_1$ 的导数是 $-x_{i1}$，对 $b_2$ 的导数是 $-x_{i2}$）：
+\begin{align}
+\frac{\partial Q}{\partial b_0} &= -2 \sum_{i=1}^n (Y_i - b_0 - b_1 x_{i1} - b_2 x_{i2}) = 0, \label{eq:ne2_0} \\
+\frac{\partial Q}{\partial b_1} &= -2 \sum_{i=1}^n x_{i1} (Y_i - b_0 - b_1 x_{i1} - b_2 x_{i2}) = 0, \label{eq:ne2_1} \\
+\frac{\partial Q}{\partial b_2} &= -2 \sum_{i=1}^n x_{i2} (Y_i - b_0 - b_1 x_{i1} - b_2 x_{i2}) = 0. \label{eq:ne2_2}
+\end{align}
+把系数 $-2$ 约掉，注意到在最优解 $(\widehat{\beta}_0, \widehat{\beta}_1, \widehat{\beta}_2)$ 处，括号里的 $Y_i - \widehat{\beta}_0 - \widehat{\beta}_1 x_{i1} - \widehat{\beta}_2 x_{i2}$ 就是残差 $e_i$！因此这三条正规方程立刻告诉我们残差的三个正交性质（对比一元笔记 §2.3）：
+\begin{equation}
+\label{eq:ortho_p2}
+\sum_{i=1}^n e_i = 0, \qquad \sum_{i=1}^n x_{i1} e_i = 0, \qquad \sum_{i=1}^n x_{i2} e_i = 0.
+\end{equation}
+也就是说，在一元回归里，残差与常数列 $1$、自变量 $x$ 正交；在二元回归里，残差与常数列 $1$、自变量 $x_1$、自变量 $x_2$ \textbf{同时正交}。
+
+\subsection{消去截距并中心化：把 3 个方程缩成 $2\times 2$ 方程组}
+
+我们接着用你在一元笔记 §2.1 里用过的老办法消去截距 $b_0$。把第一条方程 \eqref{eq:ne2_0} 拆开求和：
+\[
+\sum_{i=1}^n Y_i - n b_0 - b_1 \sum_{i=1}^n x_{i1} - b_2 \sum_{i=1}^n x_{i2} = 0 \implies n\bar{Y} - n b_0 - n b_1 \bar{x}_1 - n b_2 \bar{x}_2 = 0.
+\]
+两边同除以 $n$，立即得到截距与两个斜率的关系：
+\begin{equation}
+\label{eq:b0_p2}
+\boxed{\widehat{\beta}_0 = \bar{Y} - \widehat{\beta}_1 \bar{x}_1 - \widehat{\beta}_2 \bar{x}_2 \quad \Longleftrightarrow \quad \bar{Y} = \widehat{\beta}_0 + \widehat{\beta}_1 \bar{x}_1 + \widehat{\beta}_2 \bar{x}_2.}
+\end{equation}
+看，这不就是一元回归 $\widehat{\beta}_0 = \bar{Y} - \widehat{\beta}_1 \bar{x}$ 的直接翻版吗？它的几何意思是：\textbf{最小二乘拟合出来的回归平面，一定精确穿过样本的中心点 $(\bar{x}_1, \bar{x}_2, \bar{Y})$}！
+
+更妙的是，把 $b_0 = \bar{Y} - b_1 \bar{x}_1 - b_2 \bar{x}_2$ 代回每个样本的残差表达式里，常数项会自动把所有变量都变成\textbf{中心化形式}（即减去各自的样本均值）：
+\[
+Y_i - b_0 - b_1 x_{i1} - b_2 x_{i2} = (Y_i - \bar{Y}) - b_1 (x_{i1} - \bar{x}_1) - b_2 (x_{i2} - \bar{x}_2).
+\]
+为了书写简短，我们沿用一元笔记 §4.1 的记号，把中心化后的自变量记为 $z_{i1} = x_{i1} - \bar{x}_1$、$z_{i2} = x_{i2} - \bar{x}_2$，并定义中心化平方和与交叉乘积和（完全仿照一元的 $S_{xx}, S_{xy}, S_{yy}$）：
+\begin{align*}
+S_{11} &= \sum_{i=1}^n z_{i1}^2 = \sum_{i=1}^n (x_{i1}-\bar{x}_1)^2, &
+S_{22} &= \sum_{i=1}^n z_{i2}^2 = \sum_{i=1}^n (x_{i2}-\bar{x}_2)^2, \\
+S_{12} &= \sum_{i=1}^n z_{i1} z_{i2} = \sum_{i=1}^n (x_{i1}-\bar{x}_1)(x_{i2}-\bar{x}_2), &
+S_{yy} &= \sum_{i=1}^n (Y_i-\bar{Y})^2, \\
+S_{1y} &= \sum_{i=1}^n z_{i1}(Y_i-\bar{Y}), &
+S_{2y} &= \sum_{i=1}^n z_{i2}(Y_i-\bar{Y}).
+\end{align*}
+还有一步小化简（和一元笔记 §3.1 完全一样）：由于 $\sum_{i=1}^n z_{i1} = 0$，常数 $\bar{Y}$ 乘上 $\sum_{i=1}^n z_{i1}$ 等于 0；同理，把式 \eqref{eq:ne2_1} 左边的 $x_{i1}$ 拆成 $(x_{i1} - \bar{x}_1) + \bar{x}_1 = z_{i1} + \bar{x}_1$ 时，常数 $\bar{x}_1$ 乘上括号里的总和 $\sum_{i=1}^n (Y_i - b_0 - b_1 x_{i1} - b_2 x_{i2})$ 也等于 0（因为第一条方程 \eqref{eq:ne2_0} 已经保证这个总和为 0）！于是第二条方程 \eqref{eq:ne2_1} 和第三条方程 \eqref{eq:ne2_2} 瞬间化简为：
+\[
+\sum_{i=1}^n z_{i1}\big[(Y_i-\bar{Y}) - b_1 z_{i1} - b_2 z_{i2}\big] = 0, \qquad
+\sum_{i=1}^n z_{i2}\big[(Y_i-\bar{Y}) - b_1 z_{i1} - b_2 z_{i2}\big] = 0.
+\]
+把求和号乘进去，我们就得到了极其对称、极其清爽的\textbf{中心化正规方程组}：
+\begin{equation}
+\label{eq:centered_ne_p2}
+\boxed{
+\begin{cases}
+S_{11} \widehat{\beta}_1 + S_{12} \widehat{\beta}_2 = S_{1y}, \\[0.4em]
+S_{12} \widehat{\beta}_1 + S_{22} \widehat{\beta}_2 = S_{2y}.
+\end{cases}
+}
+\end{equation}
+
+请盯住方程组 \eqref{eq:centered_ne_p2} 看十秒钟！
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 如果没有第二个变量 $x_2$（或者 $x_1$ 与 $x_2$ 完全不相关，即 $S_{12} = 0$），方程组 \eqref{eq:centered_ne_p2} 的第一式就是 $S_{11}\widehat{\beta}_1 = S_{1y}$，第二式就是 $S_{22}\widehat{\beta}_2 = S_{2y}$——\textbf{两个变量各算各的一元回归，互不干扰}！
+    \item 为什么多元回归不能“分别做两次一元回归再拼起来”？罪魁祸首就在那个交叉项 $\mathbf{S_{12}}$！只要两个自变量在样本里存在相关性（$S_{12} \neq 0$），第一条方程里就会掺进 $S_{12}\widehat{\beta}_2$，第二条方程里就会掺进 $S_{12}\widehat{\beta}_1$，两个斜率被绑在了一起，必须联立求解。
+\end{itemize}
+
+\begin{labox}[（一）解二元一次方程组与 $2\times 2$ 行列式]
+初中我们就学过加减消元法解二元一次方程组 $\begin{cases} a u + b v = e \\ c u + d v = f \end{cases}$：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 把第一式乘以 $d$、第二式乘以 $b$，两式相减消去 $v$：
+    \[
+    (ad - bc) u = de - bf.
+    \]
+    \item 把第二式乘以 $a$、第一式乘以 $c$，两式相减消去 $u$：
+    \[
+    (ad - bc) v = af - ce.
+    \]
+\end{itemize}
+注意两个式子左边都出现了同一个公共系数 $\Delta = ad - bc$。在线性代数里，这个数 $\Delta = ad - bc$ 就叫做系数表 $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ 的\textbf{二阶行列式（determinant）}，记法是“主对角线乘积减去副对角线乘积”。
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 当且仅当 $\Delta = ad - bc \neq 0$ 时，我们可以两边同除以 $ad - bc$，得到唯一解：
+    \[
+    u = \frac{de - bf}{ad - bc}, \qquad v = \frac{af - ce}{ad - bc}.
+    \]
+    \item 如果 $\Delta = ad - bc = 0$，左边变成 $0 \cdot u$，两条方程其实是成比例的（同一条直线），无法唯一解出 $u$ 和 $v$。
+\end{itemize}
+\end{labox}
+
+把上面小灶里的公式直接套到中心化正规方程组 \eqref{eq:centered_ne_p2} 上（这里 $a=S_{11},\ b=c=S_{12},\ d=S_{22},\ e=S_{1y},\ f=S_{2y}$），当分母 $S_{11}S_{22} - S_{12}^2 \neq 0$ 时，二元回归的两个斜率公式就出来了：
+\begin{equation}
+\label{eq:beta12_explicit}
+\boxed{
+\widehat{\beta}_1 = \frac{S_{22} S_{1y} - S_{12} S_{2y}}{S_{11} S_{22} - S_{12}^2}, \qquad
+\widehat{\beta}_2 = \frac{S_{11} S_{2y} - S_{12} S_{1y}}{S_{11} S_{22} - S_{12}^2}.
+}
+\end{equation}
+
+\paragraph{【代回特例核对】}如果 $x_1$ 与 $x_2$ 的样本协方差为零（$S_{12} = 0$），式 \eqref{eq:beta12_explicit} 变成什么？
+\[
+\widehat{\beta}_1 = \frac{S_{22} S_{1y} - 0}{S_{11} S_{22} - 0} = \frac{S_{1y}}{S_{11}}, \qquad
+\widehat{\beta}_2 = \frac{S_{11} S_{2y} - 0}{S_{11} S_{22} - 0} = \frac{S_{2y}}{S_{22}}.
+\]
+分母分子里的 $S_{22}$ 直接约掉，一模一样地还原成了你熟知的一元回归斜率公式！
+
+\begin{exambox}[手算解出 8 名学生数据的二元回归系数]
+在表 \ref{tab:running_data} 的数据中，我们已经算出了 $S_{11} = 40$，$S_{1y} = 200$。现在顺手把另外三个和算出来：
+\begin{align*}
+S_{22} &= \sum_{i=1}^8 z_{i2}^2 = (-2)^2 + (-2)^2 + (-1)^2 + (-1)^2 + 1^2 + 1^2 + 2^2 + 2^2 = 20, \\
+S_{12} &= \sum_{i=1}^8 z_{i1}z_{i2} = (-3)(-2) + (-1)(-2) + (-3)(-1) + 1(-1) \\[-0.3em]
+       &\phantom{= \sum_{i=1}^8 z_{i1}z_{i2} = } + (-1)(1) + 3(1) + 1(2) + 3(2) = 20, \\
+S_{2y} &= \sum_{i=1}^8 z_{i2}(Y_i-\bar{Y}) = (-2)(-16) + (-2)(-10) + (-1)(-15) + (-1)(-3) \\[-0.3em]
+       &\phantom{= \sum_{i=1}^8 z_{i2}(Y_i-\bar{Y}) = } + 1(3) + 1(15) + 2(10) + 2(16) = 140.
+\end{align*}
+代入中心化正规方程组 \eqref{eq:centered_ne_p2}：
+\[
+\begin{cases}
+40 \widehat{\beta}_1 + 20 \widehat{\beta}_2 = 200, \\
+20 \widehat{\beta}_1 + 20 \widehat{\beta}_2 = 140.
+\end{cases}
+\]
+用第一式减第二式：$20\widehat{\beta}_1 = 60 \implies \widehat{\beta}_1 = 3$；代回第二式：$60 + 20\widehat{\beta}_2 = 140 \implies \widehat{\beta}_2 = 4$（也可以直接套公式 \eqref{eq:beta12_explicit}：分母 $\Delta = 40\times 20 - 20^2 = 400$，$\widehat{\beta}_1 = (20\times 200 - 20\times 140)/400 = 1200/400 = 3$）。最后由式 \eqref{eq:b0_p2} 求截距：
+\[
+\widehat{\beta}_0 = \bar{Y} - \widehat{\beta}_1\bar{x}_1 - \widehat{\beta}_2\bar{x}_2 = 80 - 3\times 6 - 4\times 4 = 46.
+\]
+于是拟合出的二元回归方程为：
+\[
+\widehat{Y} = 46 + 3 x_1 + 4 x_2.
+\]
+这和我们在第 1.1 节按住 $x_2$ 不动、逐对比较观察到的“每多刷 1 小时题提高 3 分”完全吻合！同时我们还得知：在刷题时长 $x_1$ 相同的情况下，摸底测试基础 $x_2$ 每高 1 分，期末成绩平均高 $\widehat{\beta}_2 = 4$ 分。
+\end{exambox}
+
+\subsection{什么时候方程组解不出来？（完全共线性的初见）}
+
+在一元回归笔记 §2.2 末尾，你学过：如果所有样本的 $x_i$ 都取同一个值，那么 $S_{xx} = 0$，我们无法除以 $S_{xx}$，在几何上就是所有点挤在同一条竖线上，过一个点可以转出无数条直线，无法唯一确定斜率。
+
+那么在二元回归公式 \eqref{eq:beta12_explicit} 中，分母 $S_{11}S_{22} - S_{12}^2$ 什么时候会等于 0 呢？回忆一下你在《简单线性回归》笔记第 9 节学过的样本相关系数公式！两个自变量 $x_1$ 与 $x_2$ 之间的样本相关系数为：
+\begin{equation}
+\label{eq:r12_def}
+r_{12} = \frac{S_{12}}{\sqrt{S_{11}S_{22}}} \quad \Longrightarrow \quad S_{12}^2 = r_{12}^2 S_{11} S_{22}.
+\end{equation}
+把它代入分母 $S_{11}S_{22} - S_{12}^2$，分母立刻写成了：
+\begin{equation}
+\label{eq:det_r12}
+\boxed{S_{11}S_{22} - S_{12}^2 = S_{11}S_{22}(1 - r_{12}^2).}
+\end{equation}
+这个恒等式极为重要，后面求方差时还要立大功！从式 \eqref{eq:det_r12} 可以一眼看出，分母等于 0 只有两种可能：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=2pt]
+    \item $S_{11} = 0$ 或 $S_{22} = 0$：某一个自变量在所有样本上完全不变（即退化回一元回归的失败情形）；
+    \item $\mathbf{r_{12}^2 = 1}$（即 $r_{12} = \pm 1$）：两个自变量之间存在精确的线性函数关系 $x_{i1} = a + b x_{i2}$（例如 $x_1$ 是按小时算的刷题时长，$x_2$ 是按分钟算的刷题时长 $x_2 = 60 x_1$）。
+\end{enumerate}
+为什么当 $x_{i1} = 60 x_{i2}$ 时解不出唯一的 $\widehat{\beta}_1, \widehat{\beta}_2$？因为对于任意一组合格的系数，比如 $3 x_1 + 4 x_2 = 3(60 x_2) + 4 x_2 = 184 x_2$，你把 $\widehat{\beta}_1$ 改成 $2$、把 $\widehat{\beta}_2$ 改成 $64$，算出来的 $2(60 x_2) + 64 x_2$ \textbf{依然等于 $184 x_2$}！每个学生的预测值 $\widehat{Y}_i$ 分毫不差，残差平方和也分毫不差，数据根本无法区分哪一部分功劳属于 $x_1$、哪一部分功劳属于 $x_2$。这种现象就叫做\textbf{完全多重共线性（perfect multicollinearity）}。
+
+\subsection{核心桥梁：“先剔除、再做一元”（Frisch--Waugh--Lovell 定理）}
+
+现在我们来回答一个灵魂问题：二元回归的斜率公式 $\widehat{\beta}_1 = \dfrac{S_{22}S_{1y} - S_{12}S_{2y}}{S_{11}S_{22} - S_{12}^2}$ 看起来比一元的 $\dfrac{S_{xy}}{S_{xx}}$ 复杂了一大截，它背后到底在做一件什么事？能不能把它\textbf{变回一元回归的形状}？
+
+答案是：\textbf{不仅能，而且变出来的结果会让你对“控制其他变量”恍然大悟！}
+
+我们在分子和分母上同时除以 $S_{22}$（假设 $S_{22} > 0$）：
+\begin{equation}
+\label{eq:fwl_step1}
+\widehat{\beta}_1 = \frac{\displaystyle S_{1y} - \left(\frac{S_{12}}{S_{22}}\right) S_{2y}}{\displaystyle S_{11} - \left(\frac{S_{12}}{S_{22}}\right) S_{12}}.
+\end{equation}
+请看圆括号里的那个比值 $\dfrac{S_{12}}{S_{22}}$——这不就是\textbf{把 $x_1$ 当作因变量、对 $x_2$ 做简单线性回归时的斜率}吗？！
+我们不妨真的把“$x_1$ 对 $x_2$ 的简单线性回归”写出来。记这个辅助一元回归的斜率为 $\widehat{\gamma}_1 = \dfrac{S_{12}}{S_{22}}$，截距为 $\widehat{\gamma}_0 = \bar{x}_1 - \widehat{\gamma}_1 \bar{x}_2$，那么用 $x_2$ 预测 $x_1$ 留下的\textbf{残差}（记为 $r_i$）就是：
+\begin{equation}
+\label{eq:ri_def}
+r_i = (x_{i1} - \bar{x}_1) - \widehat{\gamma}_1 (x_{i2} - \bar{x}_2) = z_{i1} - \frac{S_{12}}{S_{22}} z_{i2}.
+\end{equation}
+这个残差 $r_i$ 的直观含义非常清楚：$\widehat{\gamma}_1 z_{i2}$ 是“根据该学生的摸底基础 $x_2$，他按常理应该刷多少题”；而 $r_i$ 则是\textbf{剔除了摸底基础 $x_2$ 的影响之后，$x_1$ 剩下的“纯粹自主刷题波动”}！因为 $r_i$ 是一元回归（$x_1$ 对 $x_2$）的残差，根据你在《简单线性回归》笔记 §2.3 学过的残差正交性质，$r_i$ 自动满足两条黄金性质：
+\begin{equation}
+\label{eq:r_ortho}
+\sum_{i=1}^n r_i = 0, \qquad \sum_{i=1}^n r_i z_{i2} = 0 \quad\left(\text{从而 } \sum_{i=1}^n r_i x_{i2} = 0\right).
+\end{equation}
+现在，我们算一下 $r_i$ 与 $Y_i$ 的乘积和，以及 $r_i$ 自身的平方和：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item \textbf{看分子：}
+    \[
+    \sum_{i=1}^n r_i (Y_i - \bar{Y}) = \sum_{i=1}^n \left(z_{i1} - \frac{S_{12}}{S_{22}} z_{i2}\right)(Y_i - \bar{Y}) = S_{1y} - \left(\frac{S_{12}}{S_{22}}\right) S_{2y},
+    \]
+    而且因为 $\sum_{i=1}^n r_i = 0$，这又等于 $\sum_{i=1}^n r_i Y_i$！这恰好就是式 \eqref{eq:fwl_step1} 的分子！
+    \item \textbf{看分母：}利用 $\sum_{i=1}^n r_i z_{i2} = 0$，我们展开 $\sum_{i=1}^n r_i^2$：
+    \begin{align*}
+    \sum_{i=1}^n r_i^2 &= \sum_{i=1}^n r_i \left(z_{i1} - \frac{S_{12}}{S_{22}} z_{i2}\right) = \sum_{i=1}^n r_i z_{i1} - \frac{S_{12}}{S_{22}}\underbrace{\sum_{i=1}^n r_i z_{i2}}_{=0} \\
+    &= \sum_{i=1}^n \left(z_{i1} - \frac{S_{12}}{S_{22}} z_{i2}\right) z_{i1} = S_{11} - \left(\frac{S_{12}}{S_{22}}\right) S_{12}.
+    \end{align*}
+    这恰好就是式 \eqref{eq:fwl_step1} 的分母！
+\end{itemize}
+
+把分子分母合在一起，式 \eqref{eq:fwl_step1} 瞬间变成了一个石破天惊的简洁公式（这就是著名的 \textbf{Frisch--Waugh--Lovell 定理}，简称 FWL 定理）：
+\begin{equation}
+\label{eq:fwl_scalar}
+\boxed{\widehat{\beta}_1 = \frac{\sum_{i=1}^n r_i (Y_i - \bar{Y})}{\sum_{i=1}^n r_i^2} = \frac{\sum_{i=1}^n r_i Y_i}{\sum_{i=1}^n r_i^2} = \sum_{i=1}^n c_i Y_i, \qquad \text{其中 } c_i = \frac{r_i}{\sum_{k=1}^n r_k^2}.}
+\end{equation}
+
+\begin{recallbox}[与笔记 §3.1 的线性组合权重 $c_i$ 做面对面比较！]
+请把式 \eqref{eq:fwl_scalar} 和你的一元回归笔记第 3.1 节（第 6 页）并排放在一起对比：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{p{2.1cm}p{4.5cm}p{6.0cm}}
+\toprule
+\textbf{对比项} & \textbf{简单线性回归（笔记 §3.1）} & \textbf{二元线性回归（控制 $x_2$ 后的 $\widehat{\beta}_1$）} \\
+\midrule
+把谁去掉了？ & $z_{i1} = x_{i1} - \bar{x}_1$（只从 $x_1$ 中减掉均值） & $r_i = z_{i1} - \widehat{\gamma}_1 z_{i2}$（从 $x_1$ 中剔除均值和 $x_2$ 的线性成分） \\
+权重公式 $c_i$ & $\displaystyle c_i = \frac{z_{i1}}{\sum_{k=1}^n z_{k1}^2} = \frac{x_i - \bar{x}}{S_{xx}}$ & $\displaystyle c_i = \frac{r_i}{\sum_{k=1}^n r_k^2}$ \\
+权重恒等式 & $\displaystyle \sum_{i=1}^n c_i = 0,\quad \sum_{i=1}^n c_i x_{i1} = 1$ & $\displaystyle \sum_{i=1}^n c_i = 0,\ \sum_{i=1}^n c_i x_{i1} = 1,\ \mathbf{\sum_{i=1}^n c_i x_{i2} = 0}$ \\
+权重平方和 & $\displaystyle \sum_{i=1}^n c_i^2 = \frac{1}{S_{xx}}$ & $\displaystyle \sum_{i=1}^n c_i^2 = \frac{1}{\sum_{k=1}^n r_k^2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+为什么二元回归里的权重 $c_i$ 多出了第三条恒等式 $\sum_{i=1}^n c_i x_{i2} = 0$？因为 $\sum r_i x_{i2} = 0$！而 $\sum c_i x_{i1}$ 为什么仍然等于 $1$？因为 $\sum r_i x_{i1} = \sum r_i(r_i + \bar{x}_1 + \widehat{\gamma}_1 z_{i2}) = \sum r_i^2$，除以 $\sum r_k^2$ 恰好得 $1$！
+
+这就把“控制变量 $x_2$”的数学底牌彻底亮出来了：当我们计算 $\widehat{\beta}_1 = \sum_{i=1}^n c_i Y_i = \sum_{i=1}^n c_i (\beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \varepsilon_i)$ 时，由于 $\sum c_i = 0$，截距 $\beta_0$ 被消掉了；由于 $\mathbf{\sum c_i x_{i2} = 0}$，\textbf{混在 $Y_i$ 里的 $\beta_2 x_{i2}$ 这一项也被这组权重精确地抵消成了 0}！只留下 $\beta_1 \sum c_i x_{i1} = \beta_1$。
+\end{recallbox}
+
+\begin{analogybox}[果汁兑水：怎么测出纯橙汁的甜度？]
+假设你想测量纯橙汁（$x_1$）每毫升提供多少甜度（$\beta_1$），但你拿到的 8 杯饮料里，只要橙汁倒得多，店员往往也往里多加了蜂蜜（$x_2$）。如果你直接按每杯饮料的总甜度除以橙汁量，就会把蜂蜜的甜度也算在橙汁头上（这就是一元回归）。
+
+FWL 定理告诉你的做法是：先把每杯饮料里“按蜂蜜含量理应伴随的那部分橙汁量”扣掉，只看每杯饮料\textbf{超出或低于常规配比的那部分“净余橙汁量” $r_i$}。因为这股净余量 $r_i$ 与蜂蜜含量 $x_2$ 完全无关（正交），拿总甜度 $Y_i$ 对净余量 $r_i$ 做一次普通的一元回归，蜂蜜的干扰就被自动过滤掉了！
+
+\smallskip
+\noindent\emph{（注：以上只是帮助建立直观的类比脚手架。回到准确数学表述：$\widehat{\beta}_1$ 等于将 $Y$ 对“$x_1$ 关于其余自变量及截距回归后的残差向量 $r$”做过原点简单线性回归的斜率。）}
+\end{analogybox}
+
+\begin{exambox}[用 FWL 定理分两步手算 $\widehat{\beta}_1$，验证它确实等于 3]
+回到表 \ref{tab:running_data} 的 8 名学生数据：
+\begin{enumerate}[label=\textbf{第 \arabic* 步：}, leftmargin=4.2em, topsep=2pt, itemsep=2pt]
+    \item \textbf{把 $x_1$ 对 $x_2$ 做一元回归，取残差 $r_i$。}斜率为 $\widehat{\gamma}_1 = \dfrac{S_{12}}{S_{22}} = \dfrac{20}{20} = 1$。因此每个学生剔除基础分 $x_2$ 后的“净刷题时长波动”为 $r_i = z_{i1} - 1 \cdot z_{i2}$：
+    \[
+    \begin{array}{c|cccccccc|c}
+    i & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & \text{合计} \\ \hline
+    z_{i1} & -3 & -1 & -3 & 1 & -1 & 3 & 1 & 3 & 0 \\
+    z_{i2} & -2 & -2 & -1 & -1 & 1 & 1 & 2 & 2 & 0 \\
+    r_i = z_{i1} - z_{i2} & -1 & 1 & -2 & 2 & -2 & 2 & -1 & 1 & 0 \\
+    Y_i & 64 & 70 & 65 & 77 & 83 & 95 & 90 & 96 & 640
+    \end{array}
+    \]
+    你可以立刻心算核对：$\sum_{i=1}^8 r_i z_{i2} = (-1)(-2) + 1(-2) + (-2)(-1) + 2(-1) + (-2)(1) + 2(1) + (-1)(2) + 1(2) = 0$，确实与 $z_2$ 完全垂直！
+    \item \textbf{把 $Y_i$ 对 $r_i$ 做一元回归。}
+    \begin{align*}
+    \sum_{i=1}^8 r_i^2 &= (-1)^2 + 1^2 + (-2)^2 + 2^2 + (-2)^2 + 2^2 + (-1)^2 + 1^2 = 20, \\
+    \sum_{i=1}^8 r_i Y_i &= (-64 + 70) + (-130 + 154) + (-166 + 190) + (-90 + 96) \\[-0.3em]
+    &= 6 + 24 + 24 + 6 = 60.
+    \end{align*}
+    于是 $\widehat{\beta}_1 = \dfrac{\sum r_i Y_i}{\sum r_i^2} = \dfrac{60}{20} = \mathbf{3}$！和联立正规方程解出的结果分毫不差。
+\end{enumerate}
+\end{exambox}
+
+\subsection{新现象之二：一元斜率与多元斜率到底差在哪？（遗漏变量偏差公式）}
+
+现在我们还能顺手推导出另一个极其有用的精确关系：只用 $x_1$ 做一元回归得到的斜率 $\widetilde{\beta}_1 = \dfrac{S_{1y}}{S_{11}}$，和同时放入 $x_1, x_2$ 得到的二元斜率 $\widehat{\beta}_1$，在数值上到底满足什么关系？
+
+只需看一眼中心化正规方程组 \eqref{eq:centered_ne_p2} 的第一条方程：
+\[
+S_{11} \widehat{\beta}_1 + S_{12} \widehat{\beta}_2 = S_{1y}.
+\]
+在这条式子两边同时除以 $S_{11}$，由于右边 $\dfrac{S_{1y}}{S_{11}}$ 就是一元回归斜率 $\widetilde{\beta}_1$，我们一秒钟就得到了代数恒等式：
+\begin{equation}
+\label{eq:ovb_sample}
+\boxed{\widetilde{\beta}_1 = \widehat{\beta}_1 + \widehat{\beta}_2 \cdot \frac{S_{12}}{S_{11}}.}
+\end{equation}
+请细品式 \eqref{eq:ovb_sample} 的每一项：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item $\widetilde{\beta}_1$ 是“只看 $x_1$ 时算出的总斜率”（在算例中等于 $5$）；
+    \item $\widehat{\beta}_1$ 是“控制 $x_2$ 后，$x_1$ 自己的直接偏效应”（在算例中等于 $3$）；
+    \item $\dfrac{S_{12}}{S_{11}}$ 是“当 $x_1$ 增加 1 个单位时，伴随它一起变化的 $x_2$ 平均增加了多少个单位”（即 $x_2$ 对 $x_1$ 做一元回归的斜率，在算例中等于 $20/40 = 0.5$）；
+    \item $\widehat{\beta}_2 \cdot \dfrac{S_{12}}{S_{11}}$ 就是“伴随 $x_1$ 增加的这部分 $x_2$，顺带给成绩 $Y$ 带来的间接提升”（在算例中等于 $4 \times 0.5 = 2$）。于是 $5 = 3 + 4 \times 0.5$，账目一分钱都不差！
+\end{itemize}
+
+如果真实的数据生成过程确实同时包含 $x_1$ 和 $x_2$（即 $Y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \varepsilon_i$），但分析者不小心\textbf{漏掉了 $x_2$}，只拿 $Y$ 对 $x_1$ 做了简单线性回归，那么对式 \eqref{eq:ovb_sample} 两边取期望，就得到著名的\textbf{遗漏变量偏差（Omitted Variable Bias, OVB）}公式：
+\begin{equation}
+\label{eq:ovb_expect}
+\E(\widetilde{\beta}_1) = \beta_1 + \beta_2 \cdot \frac{S_{12}}{S_{11}}.
+\end{equation}
+这说明：只要被你漏掉的变量 $x_2$ 满足两个条件——（1）它本身对 $Y$ 有真实影响（$\beta_2 \neq 0$）；（2）它与模型里保留的变量 $x_1$ 相关（$S_{12} \neq 0$）——那么一元回归估计量 $\widetilde{\beta}_1$ 就不再是 $\beta_1$ 的无偏估计！反过来，什么情况下一元斜率 $\widetilde{\beta}_1$ 和二元斜率 $\widehat{\beta}_1$ 会完全相等？由式 \eqref{eq:ovb_sample} 可知，当且仅当 $S_{12} = 0$（两个自变量在样本里正交）或者 $\widehat{\beta}_2 = 0$ 时，两者才相等。
+
+\subsection{新现象之三：自变量越相关，斜率方差越膨胀（VIF 的初次登场）}
+
+学会了用 FWL 定理把 $\widehat{\beta}_1$ 写成 $\widehat{\beta}_1 = \sum_{i=1}^n c_i Y_i$（其中 $c_i = r_i / \sum r_k^2$），我们根本不需要等第 5 章学完矩阵协方差，\textbf{现在就能直接用你在一元笔记 §3.1 里的办法算出 $\widehat{\beta}_1$ 的期望和方差}！
+
+\paragraph{1. 证明无偏性：}把真实模型 $Y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \varepsilon_i$ 代入 $\widehat{\beta}_1 = \sum_{i=1}^n c_i Y_i$，利用刚才证过的三条权重恒等式 $\sum c_i = 0$、$\sum c_i x_{i1} = 1$、$\sum c_i x_{i2} = 0$：
+\[
+\widehat{\beta}_1 = \beta_0 \underbrace{\sum_{i=1}^n c_i}_{=0} + \beta_1 \underbrace{\sum_{i=1}^n c_i x_{i1}}_{=1} + \beta_2 \underbrace{\sum_{i=1}^n c_i x_{i2}}_{=0} + \sum_{i=1}^n c_i \varepsilon_i = \beta_1 + \sum_{i=1}^n c_i \varepsilon_i.
+\]
+因为 $\E(\varepsilon_i) = 0$，两边取期望立即得到 $\E(\widehat{\beta}_1) = \beta_1$。
+
+\paragraph{2. 推导方差公式：}完全照搬一元笔记 §3.1，由于各 $\varepsilon_i$ 互不相关且方差均为 $\sigma^2$，有：
+\[
+\Var(\widehat{\beta}_1) = \Var\!\left(\sum_{i=1}^n c_i \varepsilon_i\right) = \sigma^2 \sum_{i=1}^n c_i^2 = \frac{\sigma^2}{\sum_{i=1}^n r_i^2}.
+\]
+那么分母 $\sum_{i=1}^n r_i^2$ 等于多少呢？回忆前面我们算过的：
+\[
+\sum_{i=1}^n r_i^2 = S_{11} - \frac{S_{12}^2}{S_{22}} = S_{11}\left(1 - \frac{S_{12}^2}{S_{11}S_{22}}\right) = S_{11}(1 - r_{12}^2),
+\]
+其中 $r_{12}^2$ 正是“把 $x_1$ 对 $x_2$ 做一元回归时的决定系数 $R^2$”（记为 $R_1^2$）！把它代回方差公式，我们得到：
+\begin{equation}
+\label{eq:var_vif_p2}
+\boxed{\Var(\widehat{\beta}_1) = \frac{\sigma^2}{\sum_{i=1}^n r_i^2} = \frac{\sigma^2}{S_{11}(1 - r_{12}^2)} = \frac{\sigma^2}{S_{11}} \cdot \underbrace{\frac{1}{1 - r_{12}^2}}_{\text{方差膨胀因子 }\mathrm{VIF}_1}.}
+\end{equation}
+
+请把式 \eqref{eq:var_vif_p2} 和一元回归的 $\Var(\widetilde{\beta}_1) = \dfrac{\sigma^2}{S_{11}}$ 对照着看！
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 在一元回归里，$x_1$ 全部的变异 $S_{11}$ 都可以用来识别斜率，所以分母是 $S_{11}$；
+    \item 到了多元回归里，为了剔除 $x_2$ 的混杂，$x_1$ 中能被 $x_2$ 线性解释掉的那部分比例 $r_{12}^2$ 被“忍痛扔掉”了，\textbf{真正留下来供我们辨认偏斜率 $\beta_1$ 的有效变异，只剩下 $\sum r_i^2 = S_{11}(1 - r_{12}^2)$}！
+    \item 只要 $r_{12} \neq 0$，就有 $1 - r_{12}^2 < 1$，那个倍数 $\mathrm{VIF}_1 = \dfrac{1}{1 - r_{12}^2}$ 就大于 1（在我们的算例中，$r_{12}^2 = \dfrac{20^2}{40\times 20} = 0.5$，所以有效变异砍半为 $20$，方差放大了 $\mathrm{VIF}_1 = 2$ 倍）。
+    \item 如果 $x_1$ 和 $x_2$ 高度相关，比如 $r_{12} = 0.99$，那么 $1 - r_{12}^2 \approx 0.02$，$\mathrm{VIF}_1 \approx 50$——斜率估计量的方差会暴涨 50 倍，标准误变成原来的 7 倍多！这就是为什么当自变量高度共线时，算出来的系数极其不稳定。
+\end{itemize}
+
+\begin{sumbox}[第 2 章小结：我们已经把多元回归最难的关口拿下了]
+在还没有写任何一个矩阵的情况下，我们已经用一元的工具把多元回归最核心的四个结论推出来了：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=2pt]
+    \item \textbf{正规方程与中心化：}截距满足 $\widehat{\beta}_0 = \bar{Y} - \widehat{\beta}_1\bar{x}_1 - \widehat{\beta}_2\bar{x}_2$，斜率由中心化平方和与交叉和联立解出；
+    \item \textbf{FWL 定理（偏效应的本质）：}$\widehat{\beta}_1 = \sum r_i Y_i / \sum r_i^2$，即先把 $x_1$ 对其余变量回归取残差 $r_i$，再把 $Y$ 对 $r_i$ 做一元回归；
+    \item \textbf{遗漏变量偏差：}一元斜率 $\widetilde{\beta}_1 = \widehat{\beta}_1 + \widehat{\beta}_2 (S_{12}/S_{11})$；
+    \item \textbf{方差膨胀：}$\Var(\widehat{\beta}_1) = \dfrac{\sigma^2}{S_{11}(1 - r_{12}^2)}$，真正起作用的只有 $x_1$ 中不能被其他变量解释的剩余波动。
+\end{enumerate}
+既然 $p=2$ 用普通代数就能算清，为什么第 3 章还要学矩阵？试想如果有 $p=10$ 个自变量，中心化正规方程组就有 10 行 10 列，手写求和号会写满整整两页纸。\textbf{矩阵不是什么新理论，它只是一个“收纳箱”，帮我们把 $p$ 个方程装进同一行公式里。}
+\end{sumbox}
+
+
+\newpage
+% ====================================================================
+\section{把方程叠起来：用矩阵语言重写最小二乘}
+\markboth{第 3 章\quad 把方程叠起来：矩阵语言下的最小二乘}{}
+% ====================================================================
+
+在第 2 章里，我们已经看清了多元回归在做什么。现在的问题只是：\textbf{当自变量有 $p$ 个、样本有 $n$ 个时，怎样把满纸的求和号 $\sum_{i=1}^n$ 收纳成简短、不容易抄错的记号？}
+
+答案就是向量和矩阵。你完全不需要去翻厚厚的《线性代数》课本，凡是回归分析用得上的运算，我们都在本章用“线代小灶”手把手重新推一遍，而且每一个定义都直接绑在你已经学会的一元回归公式上。
+
+\begin{labox}[（二）向量、内积、模长与垂直（正交）]
+\textbf{1. 什么是向量？}在回归分析里，\textbf{一列数字就是一个列向量}。比如把 $n$ 个学生的期末成绩竖着排成一列，或者把 $n$ 个残差竖着排成一列，再或者排一列全为 $1$ 的常数：
+\[
+Y = \begin{pmatrix} Y_1 \\ Y_2 \\ \vdots \\ Y_n \end{pmatrix}, \qquad
+e = \begin{pmatrix} e_1 \\ e_2 \\ \vdots \\ e_n \end{pmatrix}, \qquad
+\one = \begin{pmatrix} 1 \\ 1 \\ \vdots \\ 1 \end{pmatrix}.
+\]
+把列向量横过来写成一个行向量，叫做它的\textbf{转置（transpose）}，记作上标 $T$，例如 $e^T = (e_1, e_2, \dots, e_n)$。
+
+\smallskip
+\noindent\textbf{2. 什么是内积（点积）？}两个同样长（都是 $n$ 维）的列向量 $u$ 和 $v$，把左边的转置成横行、右边的保持竖列，对应位置相乘再全部加起来，就叫做它们的\textbf{内积}：
+\[
+u^T v = (u_1, u_2, \dots, u_n) \begin{pmatrix} v_1 \\ v_2 \\ \vdots \\ v_n \end{pmatrix} = \sum_{i=1}^n u_i v_i.
+\]
+\textbf{请立刻记住这个翻译口诀：看到 $\mathbf{u^T v}$，脑子里就自动翻译成求和号 $\mathbf{\sum_{i=1}^n u_i v_i}$！}
+
+\smallskip
+\noindent\textbf{3. 长度平方与垂直（正交）：}
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 一个向量自己和自己做内积，就是各分量的平方和，即它在 $n$ 维空间里的\textbf{长度平方（模长平方）}：
+    \[
+    \|u\|^2 = u^T u = \sum_{i=1}^n u_i^2.
+    \]
+    例如残差平方和 $\SSE = \sum_{i=1}^n e_i^2$，用向量写出来只有三个字母：$\mathbf{\SSE = e^T e = \|e\|^2}$！
+    \item 如果两个向量的内积等于零（$u^T v = \sum_{i=1}^n u_i v_i = 0$），在几何上就表示这两个箭头互相\textbf{垂直（正交，记作 $u \perp v$）}。
+\end{itemize}
+
+\noindent\textbf{4. 回到你的一元回归笔记核对：}
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item $\sum_{i=1}^n e_i = 0$ 写成向量是什么？就是 $\sum_{i=1}^n 1 \cdot e_i = \one^T e = 0$（残差向量 $e$ 与全 1 向量 $\one$ 垂直）！
+    \item $\sum_{i=1}^n x_i e_i = 0$ 写成向量是什么？就是 $x^T e = 0$（残差向量 $e$ 与自变量向量 $x$ 垂直）！
+    \item 中心化平方和 $S_{xx} = \sum_{i=1}^n (x_i - \bar{x})^2$ 和 $S_{xy} = \sum_{i=1}^n (x_i - \bar{x})(Y_i - \bar{Y})$ 是什么？记中心化向量 $z = x - \bar{x}\one$，那么 $S_{xx} = z^T z = \|z\|^2$，$S_{xy} = z^T (Y - \bar{Y}\one) = z^T Y$！
+\end{itemize}
+\end{labox}
+
+\subsection{把 $n$ 个样本方程叠在一起：$Y = X\beta + \varepsilon$}
+
+现在我们把第 $1, 2, \dots, n$ 个样本的多元回归方程 \eqref{eq:mlr_scalar} 一行一行对齐排好：
+\[
+\begin{cases}
+Y_1 = \beta_0 \cdot 1 + \beta_1 x_{11} + \beta_2 x_{12} + \dots + \beta_p x_{1p} + \varepsilon_1, \\
+Y_2 = \beta_0 \cdot 1 + \beta_1 x_{21} + \beta_2 x_{22} + \dots + \beta_p x_{2p} + \varepsilon_2, \\
+\;\;\vdots \\
+Y_n = \beta_0 \cdot 1 + \beta_1 x_{n1} + \beta_2 x_{n2} + \dots + \beta_p x_{np} + \varepsilon_n.
+\end{cases}
+\]
+注意我们在每个 $\beta_0$ 后面特意乘了一个 $\cdot 1$。为什么要写这个 $1$？因为这样一来，$\beta_0$ 和后面的 $\beta_1, \dots, \beta_p$ 就有了完全平等的地位——\textbf{截距 $\beta_0$ 对应的“自变量”，就是一列全为 $1$ 的数字}！
+
+\begin{labox}[（三）矩阵乘法的两种看法与转置规则]
+\textbf{1. 矩阵乘以向量怎么算？}设 $X$ 是一个 $n$ 行、$p+1$ 列的数字表格（矩阵），$\beta$ 是一个长为 $p+1$ 的列向量。乘积 $X\beta$ 是一个长为 $n$ 的列向量，有两种完全等价的看法：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item \textbf{按行看（横行点乘竖列）：}$X\beta$ 的第 $i$ 个分量，就是用 $X$ 的第 $i$ 行去和列向量 $\beta$ 做内积：
+    \[
+    (X\beta)_i = 1\cdot\beta_0 + x_{i1}\beta_1 + x_{i2}\beta_2 + \dots + x_{ip}\beta_p.
+    \]
+    \item \textbf{按列看（各列的线性组合——几何上最重要！）：}把矩阵 $X$ 看成由 $p+1$ 个列向量并排站在一起：$X = (\one,\, x_{(1)},\, x_{(2)},\, \dots,\, x_{(p)})$。那么 $X\beta$ 就是拿系数 $\beta_0, \beta_1, \dots, \beta_p$ 当权重，把这 $p+1$ 列加权拼起来：
+    \[
+    X\beta = \beta_0 \begin{pmatrix} 1 \\ 1 \\ \vdots \\ 1 \end{pmatrix} + \beta_1 \begin{pmatrix} x_{11} \\ x_{21} \\ \vdots \\ x_{n1} \end{pmatrix} + \dots + \beta_p \begin{pmatrix} x_{1p} \\ x_{2p} \\ \vdots \\ x_{np} \end{pmatrix} = \beta_0 \one + \beta_1 x_{(1)} + \dots + \beta_p x_{(p)}.
+    \]
+\end{itemize}
+
+\smallskip
+\noindent\textbf{2. 一般矩阵乘法 $AB$：}只有当左边矩阵 $A$ 的\textbf{列数}等于右边矩阵 $B$ 的\textbf{行数}时，$AB$ 才能相乘：若 $A$ 是 $m\times k$，$B$ 是 $k\times r$，把中间相同的维数 $k$ “消掉”，结果 $AB$ 的形状就是 $m\times r$，其第 $(a,b)$ 个元素等于“$A$ 的第 $a$ 行与 $B$ 的第 $b$ 列的内积”。
+
+\smallskip
+\noindent\textbf{3. 转置的三条铁律：}把矩阵的行和列互换（第 $i$ 行变成第 $i$ 列）叫转置 $A^T$。
+\begin{enumerate}[label=(\arabic*), topsep=2pt, itemsep=1pt]
+    \item $(A^T)^T = A$，$(A + B)^T = A^T + B^T$；
+    \item \textbf{乘积转置要倒序（穿脱鞋袜原则）：}$\mathbf{(AB)^T = B^T A^T}$；三个相乘同理：$(ABC)^T = C^T B^T A^T$；
+    \item 如果一个方阵满足 $A^T = A$（沿主对角线对称），就叫\textbf{对称矩阵}。特别地，对任意矩阵 $X$，乘积 $\mathbf{X^T X}$ \textbf{永远是对称方阵}，因为 $(X^T X)^T = X^T (X^T)^T = X^T X$！
+\end{enumerate}
+\end{labox}
+
+有了矩阵乘法，上面那 $n$ 行方程就可以严丝合缝地叠成一行公式：
+\begin{equation}
+\label{eq:mlr_matrix}
+\boxed{Y = X \beta + \varepsilon,}
+\end{equation}
+其中四个主角的形状（维数）分别是：
+\[
+\underset{(n\times 1)}{Y} = \begin{pmatrix} Y_1 \\ Y_2 \\ \vdots \\ Y_n \end{pmatrix}, \;\;
+\underset{(n\times (p+1))}{X} = \begin{pmatrix}
+1 & x_{11} & x_{12} & \cdots & x_{1p} \\
+1 & x_{21} & x_{22} & \cdots & x_{2p} \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & x_{n1} & x_{n2} & \cdots & x_{np}
+\end{pmatrix}, \;\;
+\underset{((p+1)\times 1)}{\beta} = \begin{pmatrix} \beta_0 \\ \beta_1 \\ \beta_2 \\ \vdots \\ \beta_p \end{pmatrix}, \;\;
+\underset{(n\times 1)}{\varepsilon} = \begin{pmatrix} \varepsilon_1 \\ \varepsilon_2 \\ \vdots \\ \varepsilon_n \end{pmatrix}.
+\]
+矩阵 $X$ 叫做\textbf{设计矩阵（design matrix）}。请养成一个能救命的好习惯：每次写矩阵乘法时，在心里默念一遍维数——$X$ 是 $n \times (p+1)$，$\beta$ 是 $(p+1) \times 1$，中间两个 $(p+1)$ 一样，消掉之后 $X\beta$ 是 $n \times 1$，正好能和 $n \times 1$ 的 $Y$、$\varepsilon$ 相加减！
+
+\paragraph{【代回 $p=1$ 核对】}如果是一元回归（$p=1$），设计矩阵 $X$ 只有两列：第一列全是 $1$，第二列是 $x_i$。我们亲手算一下 $X^T X$（形状为 $2\times n$ 乘 $n\times 2$，得 $2\times 2$ 方阵）和 $X^T Y$（形状为 $2\times n$ 乘 $n\times 1$，得 $2\times 1$ 列向量）：
+\begin{equation}
+\label{eq:XtX_p1}
+X^T X = \begin{pmatrix} 1 & 1 & \cdots & 1 \\ x_1 & x_2 & \cdots & x_n \end{pmatrix}
+\begin{pmatrix} 1 & x_1 \\ 1 & x_2 \\ \vdots & \vdots \\ 1 & x_n \end{pmatrix}
+= \begin{pmatrix} \one^T \one & \one^T x \\ x^T \one & x^T x \end{pmatrix}
+= \begin{pmatrix} n & \sum_{i=1}^n x_i \\[0.4em] \sum_{i=1}^n x_i & \sum_{i=1}^n x_i^2 \end{pmatrix},
+\end{equation}
+\begin{equation}
+\label{eq:XtY_p1}
+X^T Y = \begin{pmatrix} 1 & 1 & \cdots & 1 \\ x_1 & x_2 & \cdots & x_n \end{pmatrix}
+\begin{pmatrix} Y_1 \\ Y_2 \\ \vdots \\ Y_n \end{pmatrix}
+= \begin{pmatrix} \one^T Y \\ x^T Y \end{pmatrix}
+= \begin{pmatrix} \sum_{i=1}^n Y_i \\[0.4em] \sum_{i=1}^n x_i Y_i \end{pmatrix}.
+\end{equation}
+看到了吗？看似高深的 $X^T X$ 和 $X^T Y$，里面装的不是别的，\textbf{全都是你在简单线性回归笔记第 2.1 节求导展开时写过的那几个基本求和项}！推广到一般 $p$ 个自变量，$X^T X$ 是一个 $(p+1)\times (p+1)$ 的对称方阵，它的第 $(j,k)$ 个位置装的就是“$X$ 的第 $j$ 列与第 $k$ 列的内积”；$X^T Y$ 是一个 $(p+1)\times 1$ 的列向量，装的是“$X$ 的每一列与 $Y$ 的内积”。
+
+\subsection{矩阵形式的正规方程：$X^T X \widehat{\beta} = X^T Y$}
+
+对任意候选系数向量 $b = (b_0, b_1, \dots, b_p)^T$，候选残差向量是 $Y - Xb$。因此残差平方和目标函数 $Q(b)$ 就是向量 $Y - Xb$ 的长度平方：
+\begin{equation}
+\label{eq:Q_matrix}
+Q(b) = \sum_{i=1}^n (Y_i - (Xb)_i)^2 = \|Y - Xb\|^2 = (Y - Xb)^T (Y - Xb).
+\end{equation}
+
+怎样求使 $Q(b)$ 最小的 $\widehat{\beta}$？我们有两种完全等价的办法，第一种甚至连向量求导都不用学：
+
+\paragraph{方法一：直接打包求导结果（正交关系打包法）。}
+像第 2.1 节那样，把 $Q(b_0, b_1, \dots, b_p) = \sum_{i=1}^n (Y_i - b_0 - b_1 x_{i1} - \dots - b_p x_{ip})^2$ 分别对 $b_0, b_1, \dots, b_p$ 求偏导并令其为 0，在最优解 $\widehat{\beta}$ 处（记残差向量 $e = Y - X\widehat{\beta}$），一共得到 $p+1$ 条方程：
+\[
+\begin{cases}
+\sum_{i=1}^n 1 \cdot e_i = \one^T e = 0, \\
+\sum_{i=1}^n x_{i1} e_i = x_{(1)}^T e = 0, \\
+\;\;\vdots \\
+\sum_{i=1}^n x_{ip} e_i = x_{(p)}^T e = 0.
+\end{cases}
+\]
+这 $p+1$ 行等式说的是同一件事：$X$ 的每一列转置成横行之后，乘上列向量 $e$ 都等于 0！把这 $p+1$ 个横行上下叠在一起，不就是转置矩阵 $X^T$ 吗？所以这 $p+1$ 条正交条件合写成矩阵，只有短短四个字符：
+\begin{equation}
+\label{eq:Xte_zero}
+\boxed{X^T e = 0 \quad \Longleftrightarrow \quad X^T (Y - X\widehat{\beta}) = 0.}
+\end{equation}
+把括号乘开并移项，立刻得到\textbf{矩阵形式的正规方程（Normal Equations）}：
+\begin{equation}
+\label{eq:normal_eq_matrix}
+\boxed{X^T X \widehat{\beta} = X^T Y.}
+\end{equation}
+
+\paragraph{方法二：展开二次型并对向量求导（供对照讲义使用）。}
+如果你在老师的讲义或课本上看到对向量 $b$ 直接求导，它其实也很简单。先把式 \eqref{eq:Q_matrix} 用分配律展开：
+\[
+Q(b) = (Y^T - b^T X^T)(Y - Xb) = Y^T Y - Y^T Xb - b^T X^T Y + b^T X^T X b.
+\]
+注意中间两项：$b^T X^T Y$ 是一个 $1\times 1$ 的标量（一个数），而一个数转置还是它自己！所以 $(b^T X^T Y)^T = Y^T X b$，中间两项完全相等，合并成 $-2 b^T X^T Y$：
+\begin{equation}
+\label{eq:Q_expand}
+Q(b) = Y^T Y - 2 b^T X^T Y + b^T X^T X b.
+\end{equation}
+对比你在大一微积分里熟知的标量二次函数求导：对 $f(b) = c - 2 a b + m b^2$ 求导，导数是 $-2a + 2mb$。在线性代数里，把标量换成向量 $b$（其中 $A = X^T X$ 是对称矩阵），求导法则完全长一个样：
+\[
+\frac{\partial (b^T a)}{\partial b} = a, \qquad \frac{\partial (b^T A b)}{\partial b} = 2 A b \quad (\text{当 } A^T = A).
+\]
+对式 \eqref{eq:Q_expand} 求导并令其为 0：
+\[
+\frac{\partial Q(b)}{\partial b} = -2 X^T Y + 2 X^T X b = 0 \quad \Longrightarrow \quad X^T X \widehat{\beta} = X^T Y.
+\]
+两种方法殊途同归！你可以试着把 $p=1$ 时的式 \eqref{eq:XtX_p1} 和 \eqref{eq:XtY_p1} 代进 $X^T X \widehat{\beta} = X^T Y$，它写出来就是：
+\[
+\begin{pmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2 \end{pmatrix} \begin{pmatrix} \widehat{\beta}_0 \\ \widehat{\beta}_1 \end{pmatrix} = \begin{pmatrix} \sum Y_i \\ \sum x_i Y_i \end{pmatrix},
+\]
+展开后一字不差就是你在一元笔记 §2.1 里写下的那两条正规方程！
+
+\paragraph{【连接第 2 章与第 3 章】未中心化的 $X^T X \widehat{\beta} = X^T Y$ 与中心化正规方程是什么关系？}
+在 $(p+1)\times(p+1)$ 的正规方程 $X^T X \widehat{\beta} = X^T Y$ 中，第 0 行方程正是 $\one^T(Y - X\widehat{\beta}) = 0$，即截距公式 $\widehat{\beta}_0 = \bar{Y} - \sum_{j=1}^p \widehat{\beta}_j \bar{x}_j = \bar{Y} - \bar{x}^T \widehat{\beta}_{(1:p)}$（其中记 $p$ 个斜率组成的向量为 $\widehat{\beta}_{(1:p)} = (\widehat{\beta}_1, \dots, \widehat{\beta}_p)^T$）。把 $\widehat{\beta}_0$ 代入后面 $p$ 行方程消去截距（在线性代数里这叫作对第 0 行做高斯消元），剩下 $p$ 个斜率满足的 $p\times p$ 方程组正是第 2.2 节式 \eqref{eq:centered_ne_p2} 的一般矩阵形式：
+\[
+\mathbf{S}\,\widehat{\beta}_{(1:p)} = \mathbf{s}_{xy}, \qquad \text{其中 } \mathbf{S} = (S_{jk})_{p\times p},\ \mathbf{s}_{xy} = (S_{1y}, \dots, S_{py})^T.
+\]
+也就是说：未中心化的 $(p+1)\times(p+1)$ 方程 $X^T X \widehat{\beta} = X^T Y$ 是\textbf{把截距 $\widehat{\beta}_0$ 和 $p$ 个斜率放在一起同时解}；而中心化的 $p\times p$ 方程 $\mathbf{S}\widehat{\beta}_{(1:p)} = \mathbf{s}_{xy}$ 是\textbf{先把截距消掉之后专门解 $p$ 个斜率}。两者给出的解百分之百相同！
+
+\subsection{用逆矩阵解出 $\widehat{\beta} = (X^T X)^{-1} X^T Y$，并代回 $p=1$ 验证}
+
+在一元回归里，得到 $S_{xx} \widehat{\beta}_1 = S_{xy}$ 后，我们两边同除以 $S_{xx}$。现在面对矩阵方程 $(X^T X) \widehat{\beta} = X^T Y$，左边是一个 $(p+1)\times(p+1)$ 的方阵 $X^T X$，我们该怎么把它“除”过去？
+
+\begin{labox}[（四）逆矩阵：矩阵世界的“除法”]
+\textbf{1. 为什么矩阵不能直接写分母？}矩阵没有“除以一个矩阵”这种记号，绝不能把解写成 $\dfrac{X^T Y}{X^T X}$！在实数世界里，“除以非零数 $a$”等价于“乘以它的倒数 $a^{-1}$”，其中倒数满足 $a^{-1} a = 1$。
+
+同样，对于一个 $k\times k$ 的\textbf{方阵} $A$（行数和列数必须相等才有资格谈逆矩阵！），如果存在另一个 $k\times k$ 的方阵，记作 $A^{-1}$，使得它们相乘等于\textbf{单位矩阵} $I_k$（主对角线全是 1、其余位置全是 0 的方阵，它在矩阵乘法里扮演数字 $1$ 的角色，任何矩阵乘以 $I$ 都保持不变）：
+\[
+A^{-1} A = A A^{-1} = I_k = \begin{pmatrix} 1 & 0 & \cdots & 0 \\ 0 & 1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & 1 \end{pmatrix},
+\]
+我们就称 $A$ \textbf{可逆（invertible / 非奇异）}，$A^{-1}$ 叫做 $A$ 的\textbf{逆矩阵}。
+
+\smallskip
+\noindent\textbf{2. 怎么用逆矩阵解方程 $A u = v$？}在等式 $A u = v$ 的两边，同时\textbf{从左边乘上} $A^{-1}$：
+\[
+A^{-1}(A u) = A^{-1} v \implies \underbrace{(A^{-1}A)}_{=I} u = A^{-1} v \implies u = A^{-1} v.
+\]
+注意：因为矩阵乘法不能随便交换顺序（$A^{-1} v \neq v A^{-1}$），从左边消去 $A$ 就必须把 $A^{-1}$ 写在左边！
+
+\smallskip
+\noindent\textbf{3. 必须记住的 $2\times 2$ 方阵求逆口诀：}当 $ad - bc \neq 0$ 时，
+\begin{equation}
+\label{eq:inv_2x2}
+\begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1} = \frac{1}{ad - bc} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix} \qquad \text{（口诀：\textbf{主对角互换，副对角变号，再除以行列式}）}.
+\end{equation}
+你可以当场验证：$\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\begin{pmatrix} a & b \\ c & d \end{pmatrix} = \begin{pmatrix} ad-bc & 0 \\ 0 & ad-bc \end{pmatrix}$，除以 $ad-bc$ 正好是单位矩阵 $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$！
+
+\smallskip
+\noindent\textbf{4. 逆矩阵的两条常用性质：}
+\begin{itemize}[topsep=2pt, itemsep=1pt]
+    \item 转置与求逆可以交换顺序：$(A^{-1})^T = (A^T)^{-1}$。特别地，\textbf{对称矩阵的逆矩阵依然是对称矩阵}！因为 $X^T X$ 是对称的，所以 $(X^T X)^{-1}$ 也永远是对称矩阵！
+    \item 两个同阶可逆方阵相乘，求逆要倒序：$(AB)^{-1} = B^{-1}A^{-1}$。
+\end{itemize}
+\end{labox}
+
+当方阵 $X^T X$ 可逆时，我们在正规方程 \eqref{eq:normal_eq_matrix} 的两边同时从左边乘上 $(X^T X)^{-1}$，就得到了多元线性回归最核心的\textbf{最小二乘估计量公式}：
+\begin{equation}
+\label{eq:ols_beta_matrix}
+\boxed{\widehat{\beta} = (X^T X)^{-1} X^T Y.}
+\end{equation}
+
+\begin{warnbox}[初学者最常犯的两个代数错误——千万别踩！]
+\begin{enumerate}[label=\textbf{错误 \arabic*：}, leftmargin=4.2em, topsep=2pt, itemsep=2pt]
+    \item \textbf{试图把 $(X^T X)^{-1} X^T$ “化简”成 $X^{-1} (X^T)^{-1} X^T = X^{-1}$。}\\
+    为什么绝对不行？因为设计矩阵 $X$ 的大小是 $n \times (p+1)$（例如 $8$ 行 $3$ 列），它是一个细长的\textbf{长方形矩阵，根本不是方阵，所以 $X^{-1}$ 和 $(X^T)^{-1}$ 根本不存在}！只有乘在一起变成 $(p+1)\times(p+1)$ 的方阵 $X^T X$ 之后，才能整体求逆。所以 $(X^T X)^{-1} X^T$ 已经是最终化简形态，不能再拆括号了！
+    \item \textbf{把顺序写反成 $X^T Y (X^T X)^{-1}$。}\\
+    $X^T Y$ 是 $(p+1)\times 1$ 的列向量，$(X^T X)^{-1}$ 是 $(p+1)\times(p+1)$ 的方阵。如果把 $(X^T X)^{-1}$ 写在右边，维数变成 $\big((p+1)\times 1\big) \times \big((p+1)\times(p+1)\big)$，当 $p \ge 1$ 时连乘都乘不起来！
+\end{enumerate}
+\end{warnbox}
+
+\paragraph{【代回 $p=1$ 硬核检验】$\widehat{\beta} = (X^T X)^{-1}X^T Y$ 真的等于一元回归公式吗？}
+很多教材写下 $\widehat{\beta} = (X^T X)^{-1}X^T Y$ 就往下走了，留着读者心里犯嘀咕：这个长相怪异的矩阵式，在 $p=1$ 时真的就是我熟悉的 $\widehat{\beta}_1 = S_{xy}/S_{xx}$ 和 $\widehat{\beta}_0 = \bar{Y} - \widehat{\beta}_1 \bar{x}$ 吗？我们现在就用 $2\times 2$ 求逆口诀 \eqref{eq:inv_2x2} 亲手算一遍！
+
+在 $p=1$ 时，由式 \eqref{eq:XtX_p1}，$X^T X = \begin{pmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2 \end{pmatrix}$。我们先算它的行列式（主对角乘积减副对角乘积），并利用你在《简单线性回归》笔记 §2.1（第 5 页）证过的 $\sum x_i = n\bar{x}$ 和 $S_{xx} = \sum x_i^2 - n\bar{x}^2$：
+\[
+\det(X^T X) = n \sum_{i=1}^n x_i^2 - \left(\sum_{i=1}^n x_i\right)^2 = n \sum_{i=1}^n x_i^2 - n^2 \bar{x}^2 = n\left(\sum_{i=1}^n x_i^2 - n\bar{x}^2\right) = n S_{xx}.
+\]
+看！$X^T X$ 可逆（行列式不为 0）的条件 $n S_{xx} > 0$，\textbf{恰恰就是一元笔记里的 $S_{xx} > 0$}！接着套用求逆口诀“主对角互换、副对角变号、除以 $n S_{xx}$”：
+\begin{equation}
+\label{eq:XtX_inv_p1}
+(X^T X)^{-1} = \frac{1}{n S_{xx}} \begin{pmatrix} \sum x_i^2 & -n\bar{x} \\[0.3em] -n\bar{x} & n \end{pmatrix}
+= \frac{1}{n S_{xx}} \begin{pmatrix} S_{xx} + n\bar{x}^2 & -n\bar{x} \\[0.3em] -n\bar{x} & n \end{pmatrix}
+= \begin{pmatrix} \dfrac{1}{n} + \dfrac{\bar{x}^2}{S_{xx}} & -\dfrac{\bar{x}}{S_{xx}} \\[0.8em] -\dfrac{\bar{x}}{S_{xx}} & \dfrac{1}{S_{xx}} \end{pmatrix}.
+\end{equation}
+请先给式 \eqref{eq:XtX_inv_p1} 拍张脑内照片！等到了第 5 章求方差时，你会惊讶地发现这个 $2\times 2$ 矩阵里的四个分式，全都是你在一元笔记 §3 里见过的老熟人！现在用它乘上 $X^T Y = \begin{pmatrix} n\bar{Y} \\ \sum x_i Y_i \end{pmatrix}$：
+\[
+\begin{pmatrix} \widehat{\beta}_0 \\ \widehat{\beta}_1 \end{pmatrix}
+= (X^T X)^{-1} X^T Y
+= \begin{pmatrix} \dfrac{1}{n} + \dfrac{\bar{x}^2}{S_{xx}} & -\dfrac{\bar{x}}{S_{xx}} \\[0.8em] -\dfrac{\bar{x}}{S_{xx}} & \dfrac{1}{S_{xx}} \end{pmatrix}
+\begin{pmatrix} n\bar{Y} \\[0.6em] \sum x_i Y_i \end{pmatrix}.
+\]
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 先看第二行（斜率 $\widehat{\beta}_1$）：
+    \[
+    \widehat{\beta}_1 = -\frac{\bar{x}}{S_{xx}}(n\bar{Y}) + \frac{1}{S_{xx}}\sum_{i=1}^n x_i Y_i = \frac{\sum_{i=1}^n x_i Y_i - n\bar{x}\bar{Y}}{S_{xx}} = \frac{S_{xy}}{S_{xx}}.
+    \]
+    \item 再看第一行（截距 $\widehat{\beta}_0$）：
+    \[
+    \widehat{\beta}_0 = \left(\frac{1}{n} + \frac{\bar{x}^2}{S_{xx}}\right)(n\bar{Y}) - \frac{\bar{x}}{S_{xx}}\sum_{i=1}^n x_i Y_i = \bar{Y} - \bar{x}\left(\frac{\sum_{i=1}^n x_i Y_i - n\bar{x}\bar{Y}}{S_{xx}}\right) = \bar{Y} - \widehat{\beta}_1 \bar{x}.
+    \]
+\end{itemize}
+分毫不差！$\widehat{\beta} = (X^T X)^{-1} X^T Y$ 确实就是一元最小二乘公式穿上了矩阵外套而已。
+
+\subsection{为什么驻点就是唯一最小值？以及“列满秩”到底是什么意思？}
+
+\begin{recallbox}[笔记 §2.2 的非 Hessian 唯一最小性证明]
+在一元回归笔记 §2.2 中，为了说明求导得到的 $(\widehat{\beta}_0, \widehat{\beta}_1)$ 确实让残差平方和达到\textbf{唯一最小值}，你没有去算二阶偏导数（Hessian 矩阵），而是用了一个极其漂亮的初等方法：把任意其他候选系数写成 $b_0 = \widehat{\beta}_0 + a,\ b_1 = \widehat{\beta}_1 + b$，利用 $\sum e_i = 0$ 和 $\sum x_i e_i = 0$ 消掉交叉项，直接得到：
+\[
+Q(b_0, b_1) = \SSE + \sum_{i=1}^n (a + b x_i)^2 \ge \SSE.
+\]
+\end{recallbox}
+
+现在我们把一元笔记 §2.2 的证明\textbf{逐字翻译成矩阵语言}，你会发现多元下的证明甚至比一元还要短！
+对任意候选系数向量 $b \in \mathbb{R}^{p+1}$，我们在 $Y - Xb$ 中间插进一个 $-\widehat{Y} + \widehat{Y}$（其中 $\widehat{Y} = X\widehat{\beta}$，残差 $e = Y - X\widehat{\beta}$）：
+\[
+Y - Xb = (Y - X\widehat{\beta}) + X(\widehat{\beta} - b) = e - X(b - \widehat{\beta}).
+\]
+两边取长度平方（即左乘自身的转置）：
+\begin{align}
+Q(b) = \|e - X(b - \widehat{\beta})\|^2
+&= \big[e - X(b - \widehat{\beta})\big]^T \big[e - X(b - \widehat{\beta})\big] \nonumber \\
+&= e^T e - 2 (b - \widehat{\beta})^T \underbrace{X^T e}_{=0} + \big[X(b - \widehat{\beta})\big]^T \big[X(b - \widehat{\beta})\big] \nonumber \\
+&= \SSE + \|X(b - \widehat{\beta})\|^2 \ge \SSE. \label{eq:unique_min_matrix}
+\end{align}
+看中间那一项：因为正规方程保证 $X^T e = 0$（式 \eqref{eq:Xte_zero}），交叉项 $-2(b-\widehat{\beta})^T X^T e$ 直接变成了 0！而第二项 $\|X(b-\widehat{\beta})\|^2$ 是向量的平方长度，永远大于等于 0。这就证明了：\textbf{没有任何其他系数向量 $b$ 能让残差平方和比 $\SSE$ 更小}！
+
+更进一步，什么时候式 \eqref{eq:unique_min_matrix} 中的等号 $Q(b) = \SSE$ 会成立呢？当且仅当 $\|X(b - \widehat{\beta})\|^2 = 0$，也就是零向量：
+\[
+X(b - \widehat{\beta}) = 0.
+\]
+我们希望只有当 $b - \widehat{\beta} = 0$（即 $b = \widehat{\beta}$）时上式才成立，这样最小二乘解才是\textbf{唯一}的。这就引出了多元回归里替代“$S_{xx} > 0$”的可识别条件——\textbf{设计矩阵 $X$ 列满秩}。
+
+\begin{labox}[（五）线性无关、秩与“$X$ 列满秩”]
+设矩阵 $X$ 有 $p+1$ 列：$X = (\one,\, x_{(1)},\, \dots,\, x_{(p)})$。什么叫这 $p+1$ 列\textbf{线性无关（linearly independent）}？用大白话说，下面三句话完全等价：
+\begin{enumerate}[label=(\arabic*), topsep=2pt, itemsep=2pt]
+    \item \textbf{没有任何一列能被其余列线性拼出来}（不存在某列等于其余列的加权和，即没有完全共线性）；
+    \item 只有当所有权重 $d_0 = d_1 = \dots = d_p = 0$ 全取零时，线性组合 $X d = d_0 \one + d_1 x_{(1)} + \dots + d_p x_{(p)}$ 才会等于零向量 $0$（即 $Xd = 0 \implies d = 0$）；
+    \item 矩阵 $X$ 的\textbf{秩（rank，即真正彼此独立的列数）}等于它的总列数 $p+1$，记作 $\rank(X) = p + 1$。这就叫做 \textbf{$X$ 列满秩（full column rank）}。
+\end{enumerate}
+
+\noindent\textbf{最重要的一条等价定理：}对于 $n \times (p+1)$ 的矩阵 $X$，
+\[
+\boxed{X \text{ 列满秩 }\big(\rank(X) = p+1\big) \quad \Longleftrightarrow \quad (p+1)\times(p+1) \text{ 方阵 } X^T X \text{ 可逆！}}
+\]
+\textbf{为什么？（三行就能证完）}如果 $(X^T X) d = 0$，我们在左边乘上 $d^T$，得到 $d^T X^T X d = (Xd)^T(Xd) = \|Xd\|^2 = 0$。一个向量的长度平方为 0，说明这个向量本身就是零向量 $Xd = 0$；再由 $X$ 列满秩立得 $d = 0$！这说明方程 $(X^T X)d = 0$ 只有零解，所以方阵 $X^T X$ 一定可逆！
+\end{labox}
+
+从现在起，全文默认样本量 $n > p + 1$ 且\textbf{设计矩阵 $X$ 列满秩}。这就保证了 $X^T X$ 可逆，且最小二乘估计 $\widehat{\beta} = (X^T X)^{-1}X^T Y$ 是使残差平方和达到最小的\textbf{唯一解}。
+
+\begin{exambox}[用矩阵公式完整手算 8 名学生数据的 $X^T X$、$(X^T X)^{-1}$ 与 $\widehat{\beta}$]
+对于表 \ref{tab:running_data} 的 8 名学生数据，$X$ 是 $8\times 3$ 矩阵（第 0 列为 $\one$，第 1 列为 $x_1$，第 2 列为 $x_2$）。
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=3pt]
+    \item \textbf{计算 $X^T X$（$3\times 3$）与 $X^T Y$（$3\times 1$）：}\\
+    利用 $\sum 1 = 8$，$\sum x_{i1} = 48$，$\sum x_{i2} = 32$，$\sum x_{i1}^2 = n\bar{x}_1^2 + S_{11} = 8\times 36 + 40 = 328$，$\sum x_{i2}^2 = 8\times 16 + 20 = 148$，$\sum x_{i1}x_{i2} = 8\times 6\times 4 + S_{12} = 192 + 20 = 212$，以及 $\sum Y_i = 640$，$\sum x_{i1}Y_i = 8\times 6\times 80 + S_{1y} = 3840 + 200 = 4040$，$\sum x_{i2}Y_i = 8\times 4\times 80 + S_{2y} = 2560 + 140 = 2700$，得到：
+    \[
+    X^T X = \begin{pmatrix}
+    8 & 48 & 32 \\
+    48 & 328 & 212 \\
+    32 & 212 & 148
+    \end{pmatrix}, \qquad
+    X^T Y = \begin{pmatrix}
+    640 \\ 4040 \\ 2700
+    \end{pmatrix}.
+    \]
+    \item \textbf{写出逆矩阵 $(X^T X)^{-1}$：}\\
+    其实 $(X^T X)^{-1}$ 右下角的 $2\times 2$ 子块，就是中心化平方和矩阵 $\mathbf{S} = \begin{pmatrix} S_{11} & S_{12} \\ S_{12} & S_{22} \end{pmatrix} = \begin{pmatrix} 40 & 20 \\ 20 & 20 \end{pmatrix}$ 的逆矩阵！由 $2\times 2$ 求逆口诀（行列式 $\Delta = 40\times 20 - 20^2 = 400$）：
+    \[
+    \mathbf{S}^{-1} = \frac{1}{400}\begin{pmatrix} 20 & -20 \\ -20 & 40 \end{pmatrix} = \begin{pmatrix} \frac{1}{20} & -\frac{1}{20} \\[0.3em] -\frac{1}{20} & \frac{1}{10} \end{pmatrix} = \begin{pmatrix} 0.05 & -0.05 \\ -0.05 & 0.10 \end{pmatrix}.
+    \]
+    而第 0 行/列的非对角元等于 $-\mathbf{S}^{-1}\bar{x} = -\begin{pmatrix} 0.05 & -0.05 \\ -0.05 & 0.10 \end{pmatrix}\begin{pmatrix} 6 \\ 4 \end{pmatrix} = \begin{pmatrix} -0.10 \\ -0.10 \end{pmatrix}$，左上角元素等于 $\frac{1}{n} + \bar{x}^T\mathbf{S}^{-1}\bar{x} = \frac{1}{8} + (6\times 0.10 + 4\times 0.10) = 0.125 + 1 = 1.125 = \frac{9}{8}$（完全是一元式 \eqref{eq:XtX_inv_p1} 的推广！）。因此：
+    \begin{equation}
+    \label{eq:XtX_inv_example}
+    (X^T X)^{-1} = \begin{pmatrix}
+    \frac{9}{8} & -\frac{1}{10} & -\frac{1}{10} \\[0.4em]
+    -\frac{1}{10} & \frac{1}{20} & -\frac{1}{20} \\[0.4em]
+    -\frac{1}{10} & -\frac{1}{20} & \frac{1}{10}
+    \end{pmatrix} = \begin{pmatrix}
+    1.125 & -0.10 & -0.10 \\
+    -0.10 & 0.05 & -0.05 \\
+    -0.10 & -0.05 & 0.10
+    \end{pmatrix}.
+    \end{equation}
+    （你可以随时把 $X^T X$ 与 $(X^T X)^{-1}$ 相乘，验证主对角线全是 1、其余全是 0！）
+    \item \textbf{算出 $\widehat{\beta}$、拟合值 $\widehat{Y}$、残差 $e$ 与 $\SSE$：}
+    \begin{align*}
+    \widehat{\beta} = (X^T X)^{-1} X^T Y
+    &= \begin{pmatrix}
+    1.125 \times 640 - 0.10 \times 4040 - 0.10 \times 2700 \\
+    -0.10 \times 640 + 0.05 \times 4040 - 0.05 \times 2700 \\
+    -0.10 \times 640 - 0.05 \times 4040 + 0.10 \times 2700
+    \end{pmatrix} \\
+    &= \begin{pmatrix}
+    720 - 404 - 270 \\
+    -64 + 202 - 135 \\
+    -64 - 202 + 270
+    \end{pmatrix} = \begin{pmatrix} 46 \\ 3 \\ 4 \end{pmatrix}.
+    \end{align*}
+    将 $\widehat{\beta} = (46, 3, 4)^T$ 代回，得到 8 名学生的拟合值 $\widehat{Y}_i = 46 + 3x_{i1} + 4x_{i2}$ 与残差 $e_i = Y_i - \widehat{Y}_i$：
+    \[
+    \begin{array}{c|cccccccc|c}
+    i & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & \text{合计 / 平方和} \\ \hline
+    Y_i & 64 & 70 & 65 & 77 & 83 & 95 & 90 & 96 & \sum Y_i = 640 \\
+    \widehat{Y}_i & 63 & 69 & 67 & 79 & 81 & 93 & 91 & 97 & \sum \widehat{Y}_i = 640 \\
+    e_i = Y_i - \widehat{Y}_i & 1 & 1 & -2 & -2 & 2 & 2 & -1 & -1 & \sum e_i = 0,\ \mathbf{\SSE = \sum e_i^2 = 20}
+    \end{array}
+    \]
+\end{enumerate}
+\end{exambox}
+
+\newpage
+% ====================================================================
+\section{几何图像：正交投影、帽子矩阵 $H$ 与自由度}
+\markboth{第 4 章\quad 几何图像：正交投影与帽子矩阵}{}
+% ====================================================================
+
+在你的《简单线性回归》笔记第 4.2 节末尾，出现过一行浓缩的矩阵式：$\widehat{Y} = HY$、$e = (I-H)Y$，其中 $H = X(X^T X)^{-1}X^T$，$H(I-H) = 0$。这一章我们就把这行公式背后的几何图像画出来——一旦你脑子里有了这幅“垂线投影图”，后面的卡方自由度、独立性和平方和勾股分解就全都变成了一眼能看穿的常识。
+
+\subsection{两种几何视角：“样本空间里的超平面”与“$n$ 维观测空间里的列空间”}
+
+看回归问题有两个不同的几何镜头，千万不要混在一起：
+\begin{enumerate}[label=\textbf{视角 \arabic*：}, leftmargin=4.2em, topsep=2pt, itemsep=2pt]
+    \item \textbf{画散点图的视角（在 $p+1$ 维特征—响应空间里）：}横轴是 $x_1, \dots, x_p$，竖轴是 $Y$。每个学生是空间里的一个点（共 $n$ 个点）。一元回归（$p=1$）是在平面上找一条直线去拟合 $n$ 个点；二元回归（$p=2$）是在三维空间 $(x_1, x_2, Y)$ 里找一张倾斜的\textbf{平面} $\widehat{Y} = \widehat{\beta}_0 + \widehat{\beta}_1 x_1 + \widehat{\beta}_2 x_2$，使所有点到这张平面的竖直距离（残差 $e_i$）平方和最小。
+    \item \textbf{推导分布与自由度的视角（在 $n$ 维样本空间 $\mathbb{R}^n$ 里——本章主角！）：}把整列观测值 $Y = (Y_1, \dots, Y_n)^T$ 看作 \textbf{$n$ 维空间里的一个向量（一根箭头）}！同理，设计矩阵 $X$ 的每一列 $\one, x_{(1)}, \dots, x_{(p)}$ 也是 $n$ 维空间里的向量（共 $p+1$ 根箭头）。
+\end{enumerate}
+
+在视角 2 下，候选预测值向量 $Xb = b_0 \one + b_1 x_{(1)} + \dots + b_p x_{(p)}$ 是什么？它就是拿 $X$ 的这 $p+1$ 根箭头当积木，通过改变系数 $b_0, \dots, b_p$ 所能拼出来的\textbf{所有向量的集合}！在线性代数里，由 $X$ 的各列线性组合张成的这个 $p+1$ 维平直空间，就叫做 \textbf{$X$ 的列空间（column space）}，记作 $\mathcal{C}(X)$。
+
+于是，“找一组系数 $b$ 使 $\|Y - Xb\|^2$ 最小”在几何上翻译过来就是一句大白话：\textbf{在列空间 $\mathcal{C}(X)$ 这张桌面上找一个点 $\widehat{Y} = X\widehat{\beta}$，使它离空中的向量 $Y$ 距离最近}！
+
+初等几何告诉我们：空中一点到桌面的最短路径是什么？\textbf{引垂线！} 垂足就是正交投影 $\widehat{Y}$，而那根垂线段 $e = Y - \widehat{Y}$ 必然与桌面 $\mathcal{C}(X)$ 上的每一根基准箭头都垂直——这正是我们在第 3.2 节写下的正规方程 $X^T e = 0$！
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.08, >=Stealth]
+    % 绘制列空间平面 C(X)
+    \fill[slrbg, draw=slrblue!60, thick] (-1.2,-0.8) -- (6.2,-0.8) -- (8.0,2.2) -- (0.6,2.2) -- cycle;
+    \node[slrblue, font=\bfseries\small] at (5.9, -0.35) {$X$ 的列空间 $\mathcal{C}(X)$（维数 $= p+1$）};
+
+    % 原点 O
+    \coordinate (O) at (0.3, 0.0);
+    \fill (O) circle (1.8pt) node[below left, font=\small] {$O$};
+
+    % 1 向量方向与 Y_bar 1
+    \coordinate (Ybar) at (2.8, 0.25);
+    \draw[->, thick, gray!80!black, dashed] (O) -- (3.8, 0.34) node[right, font=\footnotesize] {$\one$ 方向（常数列）};
+    \draw[->, very thick, laorange] (O) -- (Ybar) node[below, yshift=-2pt, font=\small] {$\bar{Y}\one$};
+
+    % 拟合向量 Y_hat = HY
+    \coordinate (Yhat) at (4.9, 1.55);
+    \draw[->, very thick, slrblue] (O) -- (Yhat) node[pos=0.58, above left, font=\small] {$\widehat{Y} = X\widehat{\beta} = HY$};
+
+    % 真实观测向量 Y
+    \coordinate (Y) at (4.9, 4.15);
+    \draw[->, very thick, black] (O) -- (Y) node[pos=0.55, above left, font=\small] {观测向量 $Y \in \mathbb{R}^n$};
+
+    % 残差向量 e = (I-H)Y
+    \draw[->, very thick, warnred] (Yhat) -- (Y) node[midway, right, font=\small] {残差 $e = Y - \widehat{Y} = (I-H)Y$};
+
+    % 回归解释向量 Yhat - Ybar 1
+    \draw[->, very thick, analogygreen] (Ybar) -- (Yhat) node[midway, below right, xshift=2pt, font=\footnotesize] {$\widehat{Y} - \bar{Y}\one$（长度平方 $=\SSR$）};
+
+    % 虚线连接 Y 到 Ybar 1 (总偏差 Y - Ybar 1)
+    \draw[->, thick, dashed, sumgray] (Ybar) -- (Y) node[pos=0.48, left, font=\footnotesize] {$Y - \bar{Y}\one$（长度平方 $=\SST$）};
+
+    % 直角标记 1: e 垂直于 Yhat
+    \draw[thick, warnred] ($(Yhat)+(-0.24,0.08)$) -- ($(Yhat)+(-0.24,0.34)$) -- ($(Yhat)+(0,0.26)$);
+    % 直角标记 2: e 垂直于 Yhat - Ybar 1
+    \draw[thick, analogygreen] ($(Yhat)+(-0.18,-0.11)$) -- ($(Yhat)+(-0.18,0.15)$) -- ($(Yhat)+(0,0.26)$);
+\end{tikzpicture}
+\caption{多元线性回归的几何全景图：观测向量 $Y$ 往 $p+1$ 维列空间 $\mathcal{C}(X)$ 作正交投影得到 $\widehat{Y} = HY$，垂线段 $e = (I-H)Y$ 与整个桌面垂直。由勾股定理立得 $\|Y-\bar{Y}\one\|^2 = \|\widehat{Y}-\bar{Y}\one\|^2 + \|e\|^2$，即 $\SST = \SSR + \SSE$。}
+\label{fig:geometry_proj}
+\end{figure}
+
+\subsection{帽子矩阵 $H$ 与残差矩阵 $I - H$}
+
+把 $\widehat{\beta} = (X^T X)^{-1} X^T Y$ 代入拟合值向量 $\widehat{Y} = X\widehat{\beta}$，我们得到：
+\begin{equation}
+\label{eq:hat_matrix}
+\boxed{\widehat{Y} = X(X^T X)^{-1} X^T Y = H Y, \qquad \text{其中 } H = X(X^T X)^{-1} X^T.}
+\end{equation}
+矩阵 $H$（大小是 $n \times n$）有一个非常形象的名字叫\textbf{帽子矩阵（hat matrix）}——因为它左乘在 $Y$ 身上，刚好给 $Y$ 的头顶戴上了一顶尖帽子“$\;\widehat{\phantom{Y}}\;$”变成 $\widehat{Y}$！与此同时，残差向量 $e$ 也可以写成 $Y$ 的线性变换：
+\begin{equation}
+\label{eq:res_matrix}
+\boxed{e = Y - \widehat{Y} = Y - HY = (I_n - H)Y.}
+\end{equation}
+
+\begin{labox}[（六）正交投影矩阵的两条指纹性质：对称与幂等]
+你不需要背复杂的定理，只需亲手算两行乘法，就能记住帽子矩阵 $H = X(X^T X)^{-1}X^T$ 最核心的两条性质：
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=2pt]
+    \item \textbf{对称性（$H^T = H$）：}用穿脱鞋袜原则对 $H$ 取转置：
+    \[
+    H^T = \big[X (X^T X)^{-1} X^T\big]^T = (X^T)^T \big[(X^T X)^{-1}\big]^T X^T = X (X^T X)^{-1} X^T = H.
+    \]
+    \item \textbf{幂等性（$H^2 = H$，投影两次等于投影一次）：}把两个 $H$ 乘在一起，注意中间靠拢的 $(X^T X)^{-1}$ 和 $(X^T X)$ 刚好抵消成单位矩阵 $I$：
+    \[
+    H^2 = H \cdot H = X \underbrace{(X^T X)^{-1} (X^T X)}_{=I_{p+1}} (X^T X)^{-1} X^T = X(X^T X)^{-1}X^T = H.
+    \]
+    这在几何上太好理解了：$\widehat{Y} = HY$ 已经躺在桌面 $\mathcal{C}(X)$ 上了，你再把它往桌面上投影一次（$H\widehat{Y} = H^2 Y$），它当然待在原地一动不动！更一般地，对 $X$ 的任意一列（即任意 $X b$）做投影，都有 $H X = X(X^T X)^{-1}(X^T X) = X$。
+\end{enumerate}
+
+\noindent\textbf{顺手检查残差投影矩阵 $I - H$：}它同样满足\textbf{对称性} $(I-H)^T = I - H$ 和\textbf{幂等性}：
+\[
+(I - H)^2 = I - 2H + H^2 = I - 2H + H = I - H.
+\]
+而且因为 $HX = X$，立刻有 $\mathbf{(I - H)X = X - HX = 0}$，以及 $\mathbf{H(I - H) = H - H^2 = 0}$！这两条式子说的就是图 \ref{fig:geometry_proj} 里的直角：桌面上的一切向量（$HY$）与垂直于桌面的残差向量（$(I-H)Y$）永远互相垂直！
+\end{labox}
+
+\subsection{正规方程留下的性质汇总与“自由度 = 维数”}
+
+把一元笔记 §2.3 的“三个重要性质”搬到多元（假设模型带截距，即 $X$ 的第一列是全 1 向量 $\one$），它们全都是 $X^T e = 0$ 的直接推论：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=2pt]
+    \item \textbf{残差之和为零：}$\one^T e = \sum_{i=1}^n e_i = 0$（因为 $\one$ 是 $X$ 的第 0 列），从而拟合值均值等于观测值均值：$\frac{1}{n}\sum_{i=1}^n \widehat{Y}_i = \bar{Y}$；
+    \item \textbf{残差与每个自变量正交：}$x_{(j)}^T e = \sum_{i=1}^n x_{ij} e_i = 0$（对每个 $j = 1, \dots, p$ 均成立）；
+    \item \textbf{残差与拟合值正交：}$\widehat{Y}^T e = (X\widehat{\beta})^T e = \widehat{\beta}^T (X^T e) = 0$，即 $\sum_{i=1}^n \widehat{Y}_i e_i = 0$；
+    \item \textbf{回归超平面必过样本中心点：}$\widehat{Y}(\bar{x}_1, \dots, \bar{x}_p) = \widehat{\beta}_0 + \widehat{\beta}_1\bar{x}_1 + \dots + \widehat{\beta}_p\bar{x}_p = \bar{Y}$。
+\end{enumerate}
+
+最后，图 \ref{fig:geometry_proj} 还给我们提供了一种最直观的方式来记住多元回归里的所有\textbf{自由度（degrees of freedom）}：在 $n$ 维样本空间 $\mathbb{R}^n$ 中，“自由度”其实就是向量所居住的那个子空间的\textbf{维数（能自由活动的独立方向个数）}：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 原始观测向量 $Y \in \mathbb{R}^n$ 一共有 $\mathbf{n}$ 个自由度；
+    \item 拟合值向量 $\widehat{Y} = X\widehat{\beta}$ 住在由 $p+1$ 个线性无关列张成的列空间 $\mathcal{C}(X)$ 里，占去了 $\mathbf{p + 1}$ 个维数（其中常数方向 $\one$ 占去 $1$ 维，剩下 $p$ 个自变量方向给回归偏移 $\widehat{Y} - \bar{Y}\one$ 提供了 $\mathbf{p}$ 个自由度）；
+    \item 残差向量 $e = (I-H)Y$ 必须与 $\mathcal{C}(X)$ 的全部 $p+1$ 个方向同时垂直（受 $p+1$ 条方程 $X^T e = 0$ 约束），因此它只能在剩下的正交补空间里活动，维数恰好是 $\mathbf{n - (p + 1) = n - p - 1}$！
+\end{itemize}
+
+\newpage
+% ====================================================================
+\section{回归系数的分布：线性组合的矩阵版}
+\markboth{第 5 章\quad 回归系数的分布：线性组合的矩阵版}{}
+% ====================================================================
+
+\begin{recallbox}[笔记 §3.1--§3.3 的“线性组合三板斧”]
+在简单线性回归笔记第 3 节中，你是怎样求出 $\widehat{\beta}_1$ 和 $\widehat{\beta}_0$ 的分布的？
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=1pt]
+    \item 把 $\widehat{\beta}_1$ 改写成观测值 $Y_i$ 的线性组合 $\widehat{\beta}_1 = \sum_{i=1}^n c_i Y_i$，其中权重 $c_i = (x_i-\bar{x})/S_{xx}$ 只依赖已知的 $x$；
+    \item 利用权重恒等式 $\sum c_i = 0$、$\sum c_i x_i = 1$、$\sum c_i^2 = 1/S_{xx}$，算出 $\E(\widehat{\beta}_1) = \beta_1$、$\Var(\widehat{\beta}_1) = \sigma^2 \sum c_i^2 = \sigma^2/S_{xx}$；
+    \item 在笔记 §3.2 末尾，你利用 $\Cov(a^T Y, c^T Y) = a^T(\sigma^2 I)c$ 证明了 $\Cov(\bar{Y}, \widehat{\beta}_1) = 0$，并在 §3.3 推出了 $\Var(\widehat{\beta}_0) = \sigma^2(\frac{1}{n} + \frac{\bar{x}^2}{S_{xx}})$ 以及 $\Cov(\widehat{\beta}_0, \widehat{\beta}_1) = -\bar{x}\sigma^2/S_{xx}$；
+    \item 最后加上正态假设，由“正态变量的线性组合仍为正态”得到正态分布。
+\end{enumerate}
+\end{recallbox}
+
+到了多元回归，我们要同时求 $p+1$ 个系数 $\widehat{\beta} = (\widehat{\beta}_0, \widehat{\beta}_1, \dots, \widehat{\beta}_p)^T$ 的均值、方差以及它们彼此之间的协方差。好消息是：\textbf{推导思路与一元笔记第 3 节完全一样}，而且用矩阵写出来比一元分开算 $\widehat{\beta}_1$ 和 $\widehat{\beta}_0$ 还要痛快得多——因为一行矩阵公式就能把所有系数的方差和两两协方差一次性全算出来！
+
+\begin{labox}[（七）随机向量的均值向量、协方差矩阵与线性变换法则]
+设 $W = (W_1, W_2, \dots, W_m)^T$ 是一个由 $m$ 个随机变量排成的列向量。
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=2pt]
+    \item \textbf{均值向量 $\E(W)$：}就是对每个分量分别取期望排成的 $m\times 1$ 列向量：$\E(W) = \big(\E(W_1), \dots, \E(W_m)\big)^T$。
+    \item \textbf{协方差矩阵 $\Cov(W)$：}是一个 $m\times m$ 的对称方阵，把所有分量的方差和两两协方差收纳在一张表里——\textbf{主对角线第 $(j,j)$ 格放第 $j$ 个分量的方差 $\Var(W_j)$，非对角线第 $(j,k)$ 格放第 $j$ 个与第 $k$ 个分量的协方差 $\Cov(W_j, W_k)$}：
+    \begin{align*}
+    \Cov(W) &= \E\!\big[(W - \E W)(W - \E W)^T\big] \\
+    &= \begin{pmatrix}
+    \Var(W_1) & \Cov(W_1, W_2) & \cdots & \Cov(W_1, W_m) \\
+    \Cov(W_2, W_1) & \Var(W_2) & \cdots & \Cov(W_2, W_m) \\
+    \vdots & \vdots & \ddots & \vdots \\
+    \Cov(W_m, W_1) & \Cov(W_m, W_2) & \cdots & \Var(W_m)
+    \end{pmatrix}.
+    \end{align*}
+    \item \textbf{误差向量 $\varepsilon$ 与观测向量 $Y$ 的协方差矩阵是什么？}\\
+    在基本二阶矩假设下，每个 $\varepsilon_i$ 的方差都是 $\sigma^2$（对角线全是 $\sigma^2$），不同样本 $i\neq j$ 的协方差 $\Cov(\varepsilon_i, \varepsilon_j) = 0$（非对角线全是 $0$）。所以 $\varepsilon$（以及 $Y = X\beta + \varepsilon$）的协方差矩阵就是 $\sigma^2$ 乘以单位矩阵 $I_n$：
+    \begin{gather*}
+    \E(\varepsilon) = 0, \qquad \E(Y) = X\beta, \\
+    \Cov(\varepsilon) = \Cov(Y) = \sigma^2 I_n = \begin{pmatrix} \sigma^2 & 0 & \cdots & 0 \\ 0 & \sigma^2 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & \sigma^2 \end{pmatrix}.
+    \end{gather*}
+    \item \textbf{最重要的一条法则（线性变换的期望与协方差）：}设 $A$ 是任意已知常数矩阵（大小 $k\times n$），对随机向量 $Y$ 做线性变换 $A Y$，则：
+    \begin{equation}
+    \label{eq:cov_AY}
+    \boxed{\E(AY) = A\,\E(Y), \qquad \Cov(AY) = A\,\Cov(Y)\,A^T.}
+    \end{equation}
+    \textbf{为什么 $\Cov(AY)$ 右边要乘 $A^T$？}把它和标量的 $\Var(c Y_1) = c^2 \Var(Y_1) = c \Var(Y_1) c$ 对比：矩阵不能写平方 $A^2$，而是“左边乘 $A$、右边乘 $A^T$”！更具体地，矩阵 $AY$ 的第 $r$ 个分量是 $a_r^T Y$，第 $s$ 个分量是 $a_s^T Y$（其中 $a_r^T, a_s^T$ 是 $A$ 的第 $r$ 行和第 $s$ 行）。根据你在一元笔记 §3.2 末尾已经证过的公式，$\Cov(a_r^T Y, a_s^T Y) = a_r^T \Cov(Y) a_s$，这恰好就是矩阵 $A\,\Cov(Y)\,A^T$ 的第 $(r,s)$ 个元素！\\
+    特别地，当 $\Cov(Y) = \sigma^2 I_n$ 时，把常数 $\sigma^2$ 提到最前面，单位矩阵 $I_n$ 省略，式 \eqref{eq:cov_AY} 化简为极简形式：
+    \begin{equation}
+    \label{eq:cov_AY_iso}
+    \boxed{\Cov(AY) = A(\sigma^2 I_n)A^T = \sigma^2 A A^T.}
+    \end{equation}
+\end{enumerate}
+\end{labox}
+
+\subsection{把 $\widehat{\beta}$ 写成线性组合 $\widehat{\beta} = CY$，两行证完无偏性}
+
+现在我们完全照搬一元笔记 §3.1 的套路。看最小二乘公式 $\widehat{\beta} = (X^T X)^{-1} X^T Y$：由于设计矩阵 $X$ 是已知常数，它前面的整个 $(p+1)\times n$ 矩阵都是已知常数！我们把它记作权重矩阵 $C$：
+\begin{equation}
+\label{eq:C_matrix}
+\widehat{\beta} = C Y, \qquad \text{其中 } \underset{((p+1)\times n)}{C} = (X^T X)^{-1} X^T.
+\end{equation}
+在一元笔记 §3.1 中，你证明无偏性靠的是两条权重恒等式 $\sum c_i = 0$ 和 $\sum c_i x_i = 1$；在第 2.4 节的二元回归里，我们靠的是三条权重恒等式 $\sum c_i = 0,\ \sum c_i x_{i1} = 1,\ \sum c_i x_{i2} = 0$。到了矩阵语言里，\textbf{所有系数的全部权重恒等式被合并成了不可思议的一句话}：把矩阵 $C$ 右乘矩阵 $X$，
+\begin{equation}
+\label{eq:CX_eq_I}
+\boxed{C X = (X^T X)^{-1} X^T X = I_{p+1} = \begin{pmatrix} 1 & 0 & \cdots & 0 \\ 0 & 1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & 1 \end{pmatrix}.}
+\end{equation}
+请看 $CX = I_{p+1}$ 的第 $1$ 行（对应 $\widehat{\beta}_1$ 的那一排权重 $c_{(1)}^T$）：它乘以 $X$ 的第 $0$ 列（全 1 列 $\one$）等于 $0$（即 $\sum c_{1i} = 0$），乘以 $X$ 的第 $1$ 列 $x_{(1)}$ 等于 $1$（即 $\sum c_{1i} x_{i1} = 1$），乘以 $X$ 的任何其他列 $x_{(k)}$（$k\neq 1$）全都等于 $0$（即 $\sum c_{1i} x_{ik} = 0$）！\textbf{原来一元的权重恒等式，就是单位矩阵 $I_{p+1}$ 里的那些 $1$ 和 $0$！}
+
+有了 $CX = I_{p+1}$，我们把真实模型 $Y = X\beta + \varepsilon$ 代入 $\widehat{\beta} = CY$：
+\begin{equation}
+\label{eq:beta_hat_decomp}
+\widehat{\beta} = C(X\beta + \varepsilon) = \underbrace{(CX)}_{=I_{p+1}}\beta + C\varepsilon = \beta + (X^T X)^{-1}X^T \varepsilon.
+\end{equation}
+式 \eqref{eq:beta_hat_decomp} 是整本讲义最重要的恒等式之一：它表明\textbf{估计误差 $\widehat{\beta} - \beta = C\varepsilon = (X^T X)^{-1}X^T\varepsilon$ 完全是原始随机误差向量 $\varepsilon$ 的线性组合}！对式 \eqref{eq:beta_hat_decomp} 两边取期望，利用 $\E(\varepsilon) = 0$：
+\begin{equation}
+\label{eq:unbiased_beta}
+\boxed{\E(\widehat{\beta}) = \beta + C\,\E(\varepsilon) = \beta.}
+\end{equation}
+这就证明了：在基本二阶矩假设下（不需要正态性！），$\widehat{\beta}$ 的每一个分量 $\widehat{\beta}_j$ 都是真实参数 $\beta_j$ 的\textbf{无偏估计量}。
+
+\subsection{三行推出协方差矩阵 $\Cov(\widehat{\beta}) = \sigma^2 (X^T X)^{-1}$}
+
+接着求 $\widehat{\beta} = CY$ 的协方差矩阵。在一元笔记 §3.1 中，你算了 $\sum c_i^2 = 1/S_{xx}$；现在我们用小灶（七）的式 \eqref{eq:cov_AY_iso} 算 $\Cov(CY) = \sigma^2 C C^T$。我们把 $C = (X^T X)^{-1} X^T$ 代进去，注意求 $C^T$ 时用穿脱鞋袜原则倒序，并且利用对称矩阵 $(X^T X)^{-1}$ 的转置等于它自己：
+\begin{align}
+\Cov(\widehat{\beta}) = \Cov(CY) = \sigma^2 C C^T
+&= \sigma^2 \Big[(X^T X)^{-1} X^T\Big] \Big[(X^T X)^{-1} X^T\Big]^T \nonumber \\
+&= \sigma^2 (X^T X)^{-1} \underbrace{X^T X \big[(X^T X)^{-1}\big]^T}_{=\, I_{p+1}} \nonumber \\
+&= \sigma^2 (X^T X)^{-1}. \label{eq:cov_beta_hat}
+\end{align}
+看，中间的 $(X^T X)$ 和后面的 $(X^T X)^{-1}$ 又一次完美抵消成了单位矩阵 $I_{p+1}$，最后只剩下一个极其干净的结果：
+\begin{equation}
+\label{eq:cov_beta_box}
+\boxed{\Cov(\widehat{\beta}) = \sigma^2 (X^T X)^{-1}.}
+\end{equation}
+
+\paragraph{【顺手收获一个大定理】为什么最小二乘是所有线性无偏估计里方差最小的？（Gauss--Markov 定理）}
+用上面完全一样的“正交消去交叉项”手法，我们还能顺手看懂回归分析里鼎鼎大名的\textbf{高斯—马尔可夫定理（Gauss--Markov Theorem）}：假设有人不服最小二乘权重 $C = (X^T X)^{-1}X^T$，想另找一个线性估计量 $\widetilde{\beta} = (C + D)Y$（其中 $D$ 是某个偏离矩阵）。
+\begin{itemize}[topsep=2pt, itemsep=1pt]
+    \item 要想让 $\widetilde{\beta}$ 对所有 $\beta$ 都保持\textbf{无偏}，必须有 $\E(\widetilde{\beta}) = (C + D)X\beta = \beta + DX\beta = \beta$，从而偏离矩阵必须满足正交条件 $\mathbf{DX = 0}$（转置即 $X^T D^T = 0$）；
+    \item 于是 $C D^T = (X^T X)^{-1} (X^T D^T) = 0$，交叉项又一次彻底消失！求 $\widetilde{\beta}$ 的协方差矩阵立得：
+    \[
+    \Cov(\widetilde{\beta}) = \sigma^2 (C + D)(C + D)^T = \sigma^2 CC^T + \sigma^2 DD^T = \Cov(\widehat{\beta}) + \sigma^2 DD^T.
+    \]
+\end{itemize}
+对任意第 $j$ 个系数，$(DD^T)_{jj}$ 是 $D$ 的第 $j$ 行各元素的平方和（非负！），所以任何其他线性无偏估计量的方差 $\Var(\widetilde{\beta}_j) = \Var(\widehat{\beta}_j) + \sigma^2 \sum_{i=1}^n d_{ji}^2 \ge \Var(\widehat{\beta}_j)$！这就是为什么 OLS 被称为\textbf{最佳线性无偏估计量（Best Linear Unbiased Estimator, BLUE）}。
+
+\subsection{怎样读懂 $\sigma^2(X^T X)^{-1}$？代回 $p=1$ 和 $p=2$ 核对}
+
+很多同学背下了 $\Cov(\widehat{\beta}) = \sigma^2 (X^T X)^{-1}$，却不知道怎么从里面拿数字。其实规则极其简单：设矩阵 $(X^T X)^{-1}$ 的元素记为 $v_{jk}$（下标从 $0$ 到 $p$，分别对应 $\beta_0, \beta_1, \dots, \beta_p$），那么：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item \textbf{第 $j$ 个系数 $\widehat{\beta}_j$ 的方差}，就是 $(X^T X)^{-1}$ \textbf{主对角线上第 $(j,j)$ 个数字}乘以 $\sigma^2$：
+    \[
+    \Var(\widehat{\beta}_j) = \sigma^2 \big[(X^T X)^{-1}\big]_{jj} = \sigma^2 v_{jj}, \qquad j = 0, 1, \dots, p.
+    \]
+    \item \textbf{两个不同系数 $\widehat{\beta}_j$ 与 $\widehat{\beta}_k$ 之间的协方差}，就是 $(X^T X)^{-1}$ \textbf{非对角线上第 $(j,k)$ 个数字}乘以 $\sigma^2$：
+    \[
+    \Cov(\widehat{\beta}_j, \widehat{\beta}_k) = \sigma^2 \big[(X^T X)^{-1}\big]_{jk} = \sigma^2 v_{jk}, \qquad j \neq k.
+    \]
+\end{itemize}
+
+\paragraph{【代回 $p=1$ 核对】}我们在第 3.3 节式 \eqref{eq:XtX_inv_p1} 已经手算出了 $p=1$ 时的 $(X^T X)^{-1}$。现在给它乘上 $\sigma^2$：
+\[
+\Cov\!\begin{pmatrix} \widehat{\beta}_0 \\ \widehat{\beta}_1 \end{pmatrix}
+= \sigma^2 (X^T X)^{-1}
+= \begin{pmatrix}
+\sigma^2\left(\dfrac{1}{n} + \dfrac{\bar{x}^2}{S_{xx}}\right) & -\dfrac{\bar{x}\sigma^2}{S_{xx}} \\[0.9em]
+-\dfrac{\bar{x}\sigma^2}{S_{xx}} & \dfrac{\sigma^2}{S_{xx}}
+\end{pmatrix}.
+\]
+对照这个 $2\times 2$ 矩阵的四个角落：
+\begin{itemize}[topsep=2pt, itemsep=1pt]
+    \item 右下角 $(1,1)$ 位置：$\Var(\widehat{\beta}_1) = \dfrac{\sigma^2}{S_{xx}}$ ——这正是你的一元笔记 §3.1（第 6 页）的结论！
+    \item 左上角 $(0,0)$ 位置：$\Var(\widehat{\beta}_0) = \sigma^2\left(\dfrac{1}{n} + \dfrac{\bar{x}^2}{S_{xx}}\right)$ ——这正是你的一元笔记 §3.3（第 7 页）的结论！
+    \item 非对角线 $(0,1)$ 位置：$\Cov(\widehat{\beta}_0, \widehat{\beta}_1) = -\dfrac{\bar{x}\sigma^2}{S_{xx}}$ ——这正是你的一元笔记 §3.3（第 8 页）的结论！
+\end{itemize}
+在一元笔记里，我们分了整整三小节才分别算出来的三个公式，原来只是静静地躺在这同一个矩阵 $\sigma^2(X^T X)^{-1}$ 的四个格子里！
+
+\paragraph{【代回 $p=2$ 核对】斜率之间的“跷跷板效应”！}
+在 $p=2$ 时，我们在第 3.5 节算例中已经看到，$(X^T X)^{-1}$ 右下角对应 $(\widehat{\beta}_1, \widehat{\beta}_2)$ 的 $2\times 2$ 子块正是中心化平方和矩阵 $\mathbf{S} = \begin{pmatrix} S_{11} & S_{12} \\ S_{12} & S_{22} \end{pmatrix}$ 的逆矩阵。利用式 \eqref{eq:det_r12} 的行列式 $S_{11}S_{22} - S_{12}^2 = S_{11}S_{22}(1 - r_{12}^2)$，我们写出 $(\widehat{\beta}_1, \widehat{\beta}_2)$ 的协方差矩阵：
+\begin{equation}
+\label{eq:cov_beta12_p2}
+\Cov\!\begin{pmatrix} \widehat{\beta}_1 \\ \widehat{\beta}_2 \end{pmatrix}
+= \sigma^2 \mathbf{S}^{-1}
+= \frac{\sigma^2}{S_{11}S_{22} - S_{12}^2} \begin{pmatrix} S_{22} & -S_{12} \\[0.3em] -S_{12} & S_{11} \end{pmatrix}
+= \begin{pmatrix}
+\dfrac{\sigma^2}{S_{11}(1 - r_{12}^2)} & \dfrac{-S_{12}\sigma^2}{S_{11}S_{22}(1 - r_{12}^2)} \\[0.9em]
+\dfrac{-S_{12}\sigma^2}{S_{11}S_{22}(1 - r_{12}^2)} & \dfrac{\sigma^2}{S_{22}(1 - r_{12}^2)}
+\end{pmatrix}.
+\end{equation}
+看主对角线：它一模一样地还原了我们在第 2.6 节用 FWL 推出来的方差膨胀公式 $\Var(\widehat{\beta}_1) = \dfrac{\sigma^2}{S_{11}(1-r_{12}^2)}$！
+再看非对角线：两个斜率估计量之间的协方差和相关系数分别是：
+\[
+\Cov(\widehat{\beta}_1, \widehat{\beta}_2) = \frac{-S_{12}\sigma^2}{S_{11}S_{22} - S_{12}^2}, \qquad
+\corr(\widehat{\beta}_1, \widehat{\beta}_2) = \frac{-S_{12}}{\sqrt{S_{11}S_{22}}} = -r_{12}.
+\]
+注意那个负号！当两个自变量 $x_1$ 与 $x_2$ 在样本中\textbf{正相关}（$r_{12} > 0$）时，它们的斜率估计量 $\widehat{\beta}_1$ 与 $\widehat{\beta}_2$ 反而\textbf{负相关}（相关系数为 $-r_{12} < 0$）！为什么？因为在中心化正规方程 $S_{11}\widehat{\beta}_1 + S_{12}\widehat{\beta}_2 = S_{1y}$ 中，两个变量都在解释同一批高分学生；如果某次随机噪声让 $\widehat{\beta}_1$ 不小心高估了一点（给 $x_1$ 分多了功劳），为了凑出同样的总和，$\widehat{\beta}_2$ 就必然要往低处压一点（就像踩跷跷板一样，一头高另一头就低）。
+
+\subsection{正态假设下 $\widehat{\beta}$ 的多元正态分布与线性组合 $c^T\widehat{\beta}$}
+
+现在加上第二层假设——\textbf{正态推断假设}：$\varepsilon_1, \dots, \varepsilon_n \stackrel{\mathrm{iid}}{\sim} N(0, \sigma^2)$，写成向量记号就是 $\varepsilon \sim N(0, \sigma^2 I_n)$，从而 $Y \sim N(X\beta, \sigma^2 I_n)$。
+
+在一元笔记第 3.1 节末尾和第 4.2 节中，你已经用过多元正态分布最核心的两条定理，我们把它们正式列在这里：
+\begin{enumerate}[label=\textbf{定理 \arabic*：}, leftmargin=4.2em, topsep=2pt, itemsep=2pt]
+    \item \textbf{正态向量的任何线性变换仍然是正态向量：}若 $Y \sim N(\mu, \Sigma)$，则对任意常数矩阵 $A$，有 $A Y \sim N(A\mu,\, A\Sigma A^T)$。
+    \item \textbf{联合正态下，“零协方差（不相关）”等价于“相互独立”：}若两个向量 $U$ 和 $V$ 是同一个正态向量 $Y$ 的线性变换（即 $(U,V)$ 服从联合正态分布），那么只要它们的交叉协方差矩阵 $\Cov(U, V) = 0$，就必然有 $U \indep V$（相互独立）！
+\end{enumerate}
+
+由定理 1，因为 $\widehat{\beta} = CY$ 是正态向量 $Y$ 的线性变换，结合刚才算出的均值 \eqref{eq:unbiased_beta} 与协方差矩阵 \eqref{eq:cov_beta_box}，我们立即得到：
+\begin{equation}
+\label{eq:beta_hat_normal}
+\boxed{\widehat{\beta} \sim N\!\big(\beta,\; \sigma^2 (X^T X)^{-1}\big).}
+\end{equation}
+特别地：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item \textbf{单个系数 $\widehat{\beta}_j$ 的边际分布（$j=0,1,\dots,p$）：}
+    \begin{equation}
+    \label{eq:beta_j_normal}
+    \widehat{\beta}_j \sim N\!\Big(\beta_j,\; \sigma^2 \big[(X^T X)^{-1}\big]_{jj}\Big).
+    \end{equation}
+    \item \textbf{任意给定常数向量 $c = (c_0, c_1, \dots, c_p)^T$ 所构成的标量线性组合 $c^T \widehat{\beta} = \sum_{j=0}^p c_j \widehat{\beta}_j$ 的分布：}\\
+    把 $1\times (p+1)$ 的行向量 $c^T$ 左乘在 $\widehat{\beta}$ 上，由式 \eqref{eq:cov_AY} 立得：
+    \begin{equation}
+    \label{eq:c_beta_normal}
+    \boxed{c^T \widehat{\beta} \sim N\!\big(c^T \beta,\; \sigma^2 c^T (X^T X)^{-1} c\big).}
+    \end{equation}
+\end{itemize}
+别小看式 \eqref{eq:c_beta_normal}！后面三章的所有主角其实都是它的特例：
+\begin{itemize}[topsep=2pt, itemsep=1pt]
+    \item 取 $c = (0,\dots,1,\dots,0)^T$（第 $j$ 位为 1，其余为 0），$c^T\widehat{\beta}$ 就是单个系数 $\widehat{\beta}_j$（第 7 章）；
+    \item 取 $c = (0, 1, -1, 0, \dots, 0)^T$，$c^T\widehat{\beta}$ 就是两个斜率之差 $\widehat{\beta}_1 - \widehat{\beta}_2$（第 7.3 节）；
+    \item 取 $c = x_h = (1, x_{h1}, \dots, x_{hp})^T$，$c^T\widehat{\beta} = x_h^T\widehat{\beta}$ 就是新观测点 $x_h$ 处的平均响应预测值 $\widehat{\mu}_h$（第 8 章）！
+\end{itemize}
+
+
+\newpage
+% ====================================================================
+\section{噪声方差估计与最大似然：为什么除以 $n - p - 1$？}
+\markboth{第 6 章\quad 噪声方差估计与最大似然}{}
+% ====================================================================
+
+\begin{recallbox}[笔记 §4 与 §5 的核心脉络]
+在简单线性回归笔记第 4 节和第 5 节中，我们解决了三个紧密相连的问题：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=1pt]
+    \item \textbf{为什么除以 $n-2$？}在 §4.1 中，你把残差拆成 $e_i = \varepsilon_i - \bar{\varepsilon} - \delta z_i$，算出 $\SSE = \sum \varepsilon_i^2 - n\bar{\varepsilon}^2 - S_{xx}\delta^2$。因为拟合直线利用同一批数据调整了“平均高度”和“斜率”2 个方向，每个方向都从原始噪声平方和里吸走了 $\sigma^2$ 的期望，所以 $\E(\SSE) = (n-2)\sigma^2$。
+    \item \textbf{为什么 $\SSE/\sigma^2 \sim \chi^2_{n-2}$ 且与 $(\widehat{\beta}_0, \widehat{\beta}_1)$ 独立？}在 §4.2 中，你构造了 2 个互相垂直的单位向量 $u_0 = \one/\sqrt{n}$、$u_1 = z/\sqrt{S_{xx}}$ 并补成 $n$ 个正交方向 $u_0, \dots, u_{n-1}$。前两个正交坐标 $(Z_0, Z_1)$ 完全决定了 $(\widehat{\beta}_0, \widehat{\beta}_1)$，而后 $n-2$ 个正交坐标 $(Z_2, \dots, Z_{n-1})$ 完全决定了 $\SSE = \sigma^2 \sum_{j=2}^{n-1} Z_j^2$！
+    \item \textbf{为什么最大似然估计等于最小二乘？}在 §5 中，对数似然函数里含系数的项是 $-Q(b_0,b_1)/(2v)$，最大化似然就等价于最小化 $Q$；而对 $v=\sigma^2$ 求导得到 $\widehat{\sigma}^2_{\mathrm{MLE}} = \SSE/n$，是有偏估计。
+\end{enumerate}
+\end{recallbox}
+
+现在到了多元回归，我们要估计未知的噪声方差 $\sigma^2$。定义残差平方和与均方误差（Mean Squared Error, MSE）为：
+\begin{equation}
+\label{eq:mse_def}
+\boxed{\SSE = \sum_{i=1}^n e_i^2 = e^T e, \qquad S^2 = \MSE = \frac{\SSE}{n - p - 1}, \qquad S = \sqrt{S^2}.}
+\end{equation}
+为什么分母从 $n-2$ 变成了 $n - p - 1$？你可以先从直观上一眼看穿它：在一元回归里，我们估计了 $\beta_0, \beta_1$ 共 \textbf{2 个参数}（拟合了 2 个方向），分母是 $n-2$；在多元回归里，我们估计了 $\beta_0, \beta_1, \dots, \beta_p$ 共 \textbf{$p+1$ 个参数}（拟合了 $p+1$ 个方向），每个方向同样从原始噪声里吸走一个 $\sigma^2$，所以 $\E(\SSE) = n\sigma^2 - (p+1)\sigma^2 = (n - p - 1)\sigma^2$！
+
+下面我们就把一元笔记 §4.2 的“正交坐标轴法”原封不动地搬过来，一次性证明\textbf{无偏性、卡方分布和独立性}三件事。
+
+\subsection{从 $u_0, u_1$ 到 $u_0, u_1, \dots, u_p$：把正交坐标法搬到多元}
+
+在一元笔记 §4.2 中，你把设计矩阵 $X = (\one, x)$ 的两列，改造成了两个互相垂直（正交）且长度为 1 的单位向量：
+\[
+u_0 = \frac{\one}{\sqrt{n}}, \qquad u_1 = \frac{x - \bar{x}\one}{\sqrt{S_{xx}}} = \frac{z}{\sqrt{S_{xx}}}.
+\]
+请回想一下：$u_1$ 的分子 $z = x - \bar{x}\one$ 是怎么来的？它不就是把第二列 $x$ 往第一列 $\one$ 上做回归（求均值 $\bar{x}\one$），然后取\textbf{残差}吗！
+
+现在，设计矩阵 $X = (\one, x_{(1)}, x_{(2)}, \dots, x_{(p)})$ 一共有 $p+1$ 个线性无关的列。我们能不能用完全一样的办法，把这 $p+1$ 列也改造成 $p+1$ 个\textbf{互相垂直、长度都为 1 的单位向量} $u_0, u_1, \dots, u_p$ 呢？
+当然可以！每新来一列，我们就把它对前面已经造好的所有方向做一次最小二乘回归，\textbf{只保留它不能被前面方向解释的残差部分}，再除以自身的长度：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item \textbf{第 0 个方向 $u_0$：}把常数列 $\one$ 除以其长度 $\sqrt{n}$，得 $u_0 = \dfrac{\one}{\sqrt{n}}$；
+    \item \textbf{第 1 个方向 $u_1$：}从第一个自变量减去均值得到 $z_{(1)} = x_{(1)} - \bar{x}_1\one$（它与 $u_0$ 垂直），再除以自身长度 $\sqrt{S_{11}}$，得 $u_1 = \dfrac{z_{(1)}}{\sqrt{S_{11}}}$；
+    \item \textbf{第 2 个方向 $u_2$：}把第二个自变量对 $\one$ 和 $x_{(1)}$ 做回归，取\textbf{残差向量}（这正是我们在第 2.4 节算 FWL 定理时亲手算过的那个残差向量！它自动与 $u_0, u_1$ 同时垂直），再除以自身长度，得 $u_2$；
+    \item $\cdots\cdots$ 依次做到第 $p$ 个自变量，就得到了 $p+1$ 个两两垂直的单位向量 $u_0, u_1, \dots, u_p$（在线性代数里，这个“逐次取残差再单位化”的过程有一个专门的名字，叫 \textbf{Gram--Schmidt 正交化}）。
+\end{itemize}
+
+\begin{exambox}[在 8 名学生数据上亲眼看看 $u_0, u_1, u_2$ 长什么样！]
+这 $p+1$ 个正交向量绝不是抽象的符号！在表 \ref{tab:running_data} 的 8 名学生数据（$p=2$）中，如果按 $(\one, x_{(2)}, x_{(1)})$ 的顺序做正交化，它们就是我们在第 2.4 节已经算出来的三个向量：
+\begin{align*}
+u_0 &= \frac{\one}{\sqrt{8}} = \frac{1}{\sqrt{8}}(1, 1, 1, 1, 1, 1, 1, 1)^T, \\
+u_1 &= \frac{z_2}{\sqrt{S_{22}}} = \frac{1}{\sqrt{20}}(-2, -2, -1, -1, 1, 1, 2, 2)^T, \\
+u_2 &= \frac{r}{\sqrt{\sum r_i^2}} = \frac{1}{\sqrt{20}}(-1, 1, -2, 2, -2, 2, -1, 1)^T.
+\end{align*}
+我们在第 2.4 节早就验证过：$\one^T z_2 = 0$，$\one^T r = 0$，$z_2^T r = 0$，且每个向量除以其长度平方根后模长都等于 $1$！也就是说，任何由 $\one, x_{(1)}, x_{(2)}$ 线性组合出来的向量 $Xb$，都等价于由这三个互相垂直的单位向量 $u_0, u_1, u_2$ 线性组合出来！
+\end{exambox}
+
+接下来，完全照搬一元笔记 §4.2 的步骤（请对照你的一元笔记第 9--10 页阅读，你会发现连符号都一模一样）：
+
+\paragraph{第 1 步：补齐 $n$ 维空间的坐标轴。}
+向量 $u_0, u_1, \dots, u_p$ 张成了 $X$ 的列空间 $\mathcal{C}(X)$（共 $p+1$ 维）。我们在剩下的垂直空间（残差空间）里再补上 $n - p - 1$ 个互相垂直的单位向量 $u_{p+1}, u_{p+2}, \dots, u_{n-1}$，使全部 $n$ 个向量 $u_0, u_1, \dots, u_{n-1}$ 构成 $\mathbb{R}^n$ 的一组标准正交坐标轴：
+\begin{equation}
+\label{eq:orthonormal_u}
+u_j^T u_k = \begin{cases} 1, & j = k, \\ 0, & j \neq k, \end{cases}
+\qquad j, k \in \{0, 1, \dots, n-1\}.
+\end{equation}
+
+\paragraph{第 2 步：把误差向量 $\varepsilon$ 投影到这组新坐标轴上。}
+定义误差向量 $\varepsilon = (\varepsilon_1, \dots, \varepsilon_n)^T$ 在第 $j$ 根正交轴 $u_j$ 上的标准化坐标为：
+\begin{equation}
+\label{eq:Zj_def}
+Z_j = \frac{u_j^T \varepsilon}{\sigma}, \qquad j = 0, 1, \dots, n - 1.
+\end{equation}
+我们先\textbf{只用第一层基本二阶矩假设}（$\E(\varepsilon)=0,\ \Cov(\varepsilon)=\sigma^2 I_n$），看看这些坐标 $Z_j$ 的均值和协方差是多少（和一元笔记第 514 行完全一样）：
+\begin{equation}
+\label{eq:Zj_moments}
+\E(Z_j) = \frac{u_j^T \E(\varepsilon)}{\sigma} = 0, \qquad
+\Cov(Z_j, Z_k) = \frac{u_j^T (\sigma^2 I_n) u_k}{\sigma^2} = u_j^T u_k = \begin{cases} 1, & j = k, \\ 0, & j \neq k. \end{cases}
+\end{equation}
+也就是说，每一个 $Z_j$ 的均值都是 $0$、方差都是 $\E(Z_j^2) = \Var(Z_j) = 1$，且不同坐标之间互不相关！
+
+\paragraph{第 3 步：写出残差向量 $e$，直接证出 $S^2$ 的无偏性！}
+整个误差向量 $\varepsilon$ 按这 $n$ 根正交轴展开，就是 $\varepsilon = \sum_{j=0}^{n-1} (u_j^T \varepsilon) u_j = \sigma \sum_{j=0}^{n-1} Z_j u_j$。
+当我们用最小二乘法把 $Y = X\beta + \varepsilon$ 往列空间 $\mathcal{C}(X)$（由前 $p+1$ 根轴 $u_0, \dots, u_p$ 张成）上作正交投影时：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 确定性信号 $X\beta$ 本来就躺在 $\mathcal{C}(X)$ 里，投影后原封不动，因此在相减求残差 $e = Y - \widehat{Y}$ 时，\textbf{确定性部分 $X\beta$ 被完全抵消了}（正对应一元笔记 §4.1 第 429 行的“确定性的均值部分抵消”）；
+    \item 误差向量 $\varepsilon$ 中落在前 $p+1$ 个拟合方向上的分量 $\sigma \sum_{j=0}^p Z_j u_j$ 被拟合值 $\widehat{Y}$ 吸收走了（变成了系数的估计误差 $X(\widehat{\beta}-\beta) = \sigma \sum_{j=0}^p Z_j u_j$）；
+    \item \textbf{留在残差向量 $e$ 里的，恰好是垂直于列空间的后 $n - p - 1$ 个误差分量}：
+    \begin{equation}
+    \label{eq:e_in_Zj}
+    \boxed{e = \varepsilon - \sigma \sum_{j=0}^p Z_j u_j = \sigma \sum_{j=p+1}^{n-1} Z_j u_j.}
+    \end{equation}
+\end{itemize}
+因为 $u_{p+1}, \dots, u_{n-1}$ 互相垂直且长度为 1（$u_j^T u_k = 0$ 当 $j\neq k$，$u_j^T u_j = 1$），求残差平方和 $\SSE = e^T e$ 时，所有交叉项全部为零，只剩下平方和（对比一元笔记第 537 行）：
+\begin{equation}
+\label{eq:SSE_in_Zj}
+\boxed{\SSE = e^T e = \sigma^2 \sum_{j=p+1}^{n-1} \sum_{k=p+1}^{n-1} Z_j Z_k (u_j^T u_k) = \sigma^2 \sum_{j=p+1}^{n-1} Z_j^2.}
+\end{equation}
+数一数求和号 $\sum_{j=p+1}^{n-1}$ 里一共有多少项？从下标 $p+1$ 到 $n-1$，项数是 $(n-1) - (p+1) + 1 = \mathbf{n - p - 1}$ 项！
+对式 \eqref{eq:SSE_in_Zj} 两边取期望，利用刚才只靠二阶矩假设证出的 $\E(Z_j^2) = 1$：
+\begin{equation}
+\label{eq:E_SSE_proof}
+\E(\SSE) = \sigma^2 \sum_{j=p+1}^{n-1} \underbrace{\E(Z_j^2)}_{=1} = (n - p - 1)\sigma^2 \quad \Longrightarrow \quad \boxed{\E(S^2) = \E\!\left(\frac{\SSE}{n - p - 1}\right) = \sigma^2.}
+\end{equation}
+你看！这一步不仅证明了 $S^2 = \SSE/(n-p-1)$ 是 $\sigma^2$ 的无偏估计，而且让你亲眼看到了为什么是减 $p+1$：原始噪声平方和本来有 $n$ 项 $\sum_{i=1}^n \varepsilon_i^2 = \sigma^2 \sum_{j=0}^{n-1} Z_j^2$（期望为 $n\sigma^2$），因为拟合 $p+1$ 个参数吸走了前 $p+1$ 项 $\sigma^2 \sum_{j=0}^p Z_j^2$（期望为 $(p+1)\sigma^2$），留给残差的自然就只剩 $n - p - 1$ 项：
+\[
+\SSE = \sum_{i=1}^n \varepsilon_i^2 - \sigma^2 \sum_{j=0}^p Z_j^2 = \sigma^2 \sum_{j=p+1}^{n-1} Z_j^2.
+\]
+\textbf{【代回 $p=1$ 与一元笔记 §4.1 对照】}在简单线性回归（$p=1$）中，因为 $u_0 = \one/\sqrt{n}$、$u_1 = z/\sqrt{S_{xx}}$，前两项分别是 $\sigma^2 Z_0^2 = (u_0^T\varepsilon)^2 = n\bar{\varepsilon}^2$ 和 $\sigma^2 Z_1^2 = (u_1^T\varepsilon)^2 = S_{xx}\delta^2$（其中 $\delta = \widehat{\beta}_1 - \beta_1$）。于是上式一字不差地还原成了你在《简单线性回归》笔记 §4.1 第 474 行硬展开推出来的 $\SSE = \sum_{i=1}^n \varepsilon_i^2 - n\bar{\varepsilon}^2 - S_{xx}\delta^2$！
+
+\paragraph{第 4 步：加上正态假设，一步收获卡方分布与独立性！}
+现在加上第二层正态推断假设 $\varepsilon \sim N(0, \sigma^2 I_n)$。因为 $Z_0, Z_1, \dots, Z_{n-1}$ 是正态向量 $\varepsilon$ 的线性变换，所以它们服从联合正态分布；再结合式 \eqref{eq:Zj_moments} 的零均值、单位方差和两两零协方差，由多元正态定理立知：
+\[
+Z_0, Z_1, \dots, Z_{n-1} \stackrel{\mathrm{iid}}{\sim} N(0, 1) \quad \text{（相互独立的标准正态随机变量）！}
+\]
+于是两个核心推断结论瞬间同时落地：
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=2pt]
+    \item \textbf{残差平方和服从自由度为 $n-p-1$ 的卡方分布：}由式 \eqref{eq:SSE_in_Zj}，$\SSE/\sigma^2$ 是 $n - p - 1$ 个相互独立的标准正态变量的平方和，按卡方分布的定义立即得到：
+    \begin{equation}
+    \label{eq:chi2_mlr}
+    \boxed{\frac{\SSE}{\sigma^2} = \frac{(n - p - 1)S^2}{\sigma^2} = \sum_{j=p+1}^{n-1} Z_j^2 \sim \chi^2_{n-p-1}.}
+    \end{equation}
+    \item \textbf{回归系数估计量 $\widehat{\beta}$ 与误差方差估计量 $S^2$ 相互独立：}\\
+    由于 $X$ 的每一列都在前 $p+1$ 个单位向量 $(u_0, \dots, u_p)$ 张成的空间里，系数估计误差 $\widehat{\beta} - \beta = (X^T X)^{-1} X^T \varepsilon$ \textbf{只依赖前 $p+1$ 个正态坐标 $(Z_0, Z_1, \dots, Z_p)$}；而 $S^2$ \textbf{只依赖后 $n-p-1$ 个正态坐标 $(Z_{p+1}, \dots, Z_{n-1})$}。两组坐标完全不重叠、相互独立，因此由它们分别算出来的函数也必然相互独立：
+    \begin{equation}
+    \label{eq:indep_beta_S2}
+    \boxed{\widehat{\beta} \;\indep\; S^2 \qquad \big(\text{即 }\widehat{\beta}\text{ 与 }\SSE\text{ 相互独立}\big).}
+    \end{equation}
+\end{enumerate}
+
+\subsection{为什么多元回归的最大似然估计依然等于最小二乘？}
+
+\begin{recallbox}[笔记 §5 的最大似然推导]
+在一元笔记第 5 节中，你写出了独立正态误差下的似然函数 $L(b_0,b_1,v) = (2\pi v)^{-n/2}\exp\big(-Q(b_0,b_1)/(2v)\big)$（其中 $v=\sigma^2$），取对数后发现含回归系数的项只有 $-Q(b_0,b_1)/(2v)$，从而证明了最大化似然等价于最小化 $Q$。
+\end{recallbox}
+
+在多元回归中，这个证明\textbf{连一个字母都不用改}，只需要把 $b_0 + b_1 x_i$ 换成 $(Xb)_i$！
+在正态独立假设 $Y_i \stackrel{\mathrm{ind}}{\sim} N\big((Xb)_i,\, v\big)$（其中记方差候选值为 $v = \sigma^2 > 0$）下，第 $i$ 个观测的概率密度函数为：
+\[
+f(y_i;\, b, v) = \frac{1}{\sqrt{2\pi v}} \exp\!\left(-\frac{\big(y_i - (Xb)_i\big)^2}{2v}\right).
+\]
+由于 $n$ 个观测相互独立，联合似然函数 $L(b, v)$ 等于各自密度的乘积。把 $n$ 个 $(2\pi v)^{-1/2}$ 乘在一起，把指数上的 $n$ 个平方项加在一起（其和正是 $Q(b) = \sum_{i=1}^n (y_i - (Xb)_i)^2 = \|y - Xb\|^2$）：
+\begin{equation}
+\label{eq:likelihood_mlr}
+L(b, v) = \prod_{i=1}^n f(y_i;\, b, v) = (2\pi v)^{-n/2} \exp\!\left(-\frac{\|y - Xb\|^2}{2v}\right) = (2\pi v)^{-n/2} \exp\!\left(-\frac{Q(b)}{2v}\right).
+\end{equation}
+两边取自然对数，得到对数似然函数：
+\begin{equation}
+\label{eq:loglik_mlr}
+\ell(b, v) = \log L(b, v) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log v - \frac{Q(b)}{2v}.
+\end{equation}
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=2pt]
+    \item \textbf{对回归系数向量 $b$ 最大化：}对于任意固定的 $v > 0$，式 \eqref{eq:loglik_mlr} 前两项都不含 $b$，第三项是 $-\dfrac{Q(b)}{2v}$。因为前面带负号且分母 $2v > 0$，要让对数似然 $\ell(b,v)$ 达到最大，当且仅当让残差平方和 $Q(b) = \|y - Xb\|^2$ 达到最小！因此，正态多元回归下系数的最大似然估计与最小二乘估计\textbf{完全一致}：
+    \begin{equation}
+    \label{eq:mle_eq_ols}
+    \boxed{\widehat{\beta}_{\mathrm{MLE}} = \widehat{\beta}_{\mathrm{OLS}} = (X^T X)^{-1} X^T Y.}
+    \end{equation}
+    \item \textbf{对方差参数 $v = \sigma^2$ 最大化：}将 $b = \widehat{\beta}_{\mathrm{MLE}}$ 代回式 \eqref{eq:loglik_mlr}，此时 $Q(\widehat{\beta}) = \SSE$。对 $v$ 求导并令其为 0（和一元笔记第 598 行完全相同）：
+    \[
+    \frac{\partial \ell}{\partial v} = -\frac{n}{2v} + \frac{\SSE}{2v^2} = \frac{\SSE - nv}{2v^2} = 0 \quad \Longrightarrow \quad
+    \boxed{\widehat{\sigma}^2_{\mathrm{MLE}} = \frac{\SSE}{n} = \frac{n - p - 1}{n} S^2.}
+    \]
+    当 $v < \SSE/n$ 时导数为正，当 $v > \SSE/n$ 时导数为负，故 $v = \SSE/n$ 确实是全局极大值点。
+\end{enumerate}
+两边取期望，由 $\E(\SSE) = (n-p-1)\sigma^2$ 可知：
+\[
+\E(\widehat{\sigma}^2_{\mathrm{MLE}}) = \frac{n - p - 1}{n}\sigma^2, \qquad \mathrm{Bias}(\widehat{\sigma}^2_{\mathrm{MLE}}) = -\frac{p + 1}{n}\sigma^2.
+\]
+注意：在多元回归里，当自变量个数 $p$ 较大而样本量 $n$ 不算很大时，MLE 方差估计量低估真实 $\sigma^2$ 的比例 $(p+1)/n$ 会比一元回归的 $2/n$ 严重得多！因此在实际多元回归推断中，我们一律使用除以自由度 $n-p-1$ 的无偏估计量 $S^2 = \MSE = \SSE/(n-p-1)$。
+
+\newpage
+% ====================================================================
+\section{单个系数与线性组合的 $t$ 检验和置信区间}
+\markboth{第 7 章\quad 单个系数与线性组合的 $t$ 检验和置信区间}{}
+% ====================================================================
+
+\begin{recallbox}[笔记 §6.1 的“不只是把 $\sigma$ 换成 $S$”]
+在简单线性回归笔记第 6.1 节中，你强调过：把正态标准化统计量分母里的未知 $\sigma$ 替换成样本估计值 $S$ 后之所以变成 $t$ 分布，绝不是一句含糊的“近似替换”，而是严格依赖三个条件：
+\[
+\text{（1）分子 } Z \sim N(0,1), \qquad \text{（2）分母含 } U \sim \chi^2_{\mathrm{df}}, \qquad \text{（3）分子与分母相互独立 } (Z \indep U).
+\]
+由 $t$ 分布的定义，$T = \dfrac{Z}{\sqrt{U/\mathrm{df}}} \sim t_{\mathrm{df}}$，而分母中的 $\sqrt{U/\mathrm{df}} = \sqrt{S^2/\sigma^2} = S/\sigma$ 恰好把分子里的 $\sigma$ 约掉并换成了 $S$！
+\end{recallbox}
+
+现在把这套逻辑搬到多元回归的第 $j$ 个系数 $\widehat{\beta}_j$（$j = 0, 1, \dots, p$）上。为了书写简明，我们把逆矩阵 $(X^T X)^{-1}$ 的第 $(j,k)$ 个元素记作 $v_{jk} = \big[(X^T X)^{-1}\big]_{jk}$。
+
+\subsection{三要素复核：从正态分布到 $t_{n-p-1}$ 分布}
+
+我们逐一核对第 $j$ 个系数 $\widehat{\beta}_j$ 的三个构件：
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=2pt]
+    \item \textbf{标准正态分子 $Z_j^*$：}由第 5.4 节式 \eqref{eq:beta_j_normal}，$\widehat{\beta}_j \sim N(\beta_j,\, \sigma^2 v_{jj})$。减去均值再除以真实标准差 $\sigma\sqrt{v_{jj}}$，得到标准正态变量：
+    \[
+    Z_j^* = \frac{\widehat{\beta}_j - \beta_j}{\sigma\sqrt{v_{jj}}} \sim N(0, 1).
+    \]
+    \item \textbf{卡方变量 $U$：}由第 6.1 节式 \eqref{eq:chi2_mlr}，
+    \[
+    U = \frac{\SSE}{\sigma^2} = \frac{(n - p - 1)S^2}{\sigma^2} \sim \chi^2_{n-p-1}, \qquad \text{从而 } \sqrt{\frac{U}{n - p - 1}} = \sqrt{\frac{S^2}{\sigma^2}} = \frac{S}{\sigma}.
+    \]
+    \item \textbf{独立性：}由第 6.1 节式 \eqref{eq:indep_beta_S2}，$\widehat{\beta} \indep S^2$，故 $Z_j^* \indep U$。
+\end{enumerate}
+将分子 $Z_j^*$ 除以 $\sqrt{U/(n-p-1)} = S/\sigma$，未知的 $\sigma$ 上下约掉，按照 $t$ 分布的定义立即得到：
+\begin{equation}
+\label{eq:t_stat_mlr}
+\boxed{T_j = \frac{Z_j^*}{\sqrt{U/(n - p - 1)}} = \frac{\widehat{\beta}_j - \beta_j}{S\sqrt{v_{jj}}} = \frac{\widehat{\beta}_j - \beta_j}{\SE(\widehat{\beta}_j)} \sim t_{n-p-1},}
+\end{equation}
+其中 $\widehat{\beta}_j$ 的\textbf{标准误（standard error）}定义为：
+\begin{equation}
+\label{eq:se_beta_j}
+\boxed{\SE(\widehat{\beta}_j) = S\sqrt{\big[(X^T X)^{-1}\big]_{jj}} = \sqrt{\MSE \cdot v_{jj}}, \qquad j = 0, 1, \dots, p.}
+\end{equation}
+
+\paragraph{【代回 $p=1$ 核对】}在 $p=1$ 时，自由度 $n - p - 1 = n - 2$；由式 \eqref{eq:XtX_inv_p1}，$v_{11} = 1/S_{xx}$，$v_{00} = 1/n + \bar{x}^2/S_{xx}$。代入式 \eqref{eq:se_beta_j}：
+\[
+\SE(\widehat{\beta}_1) = \frac{S}{\sqrt{S_{xx}}}, \qquad \SE(\widehat{\beta}_0) = S\sqrt{\frac{1}{n} + \frac{\bar{x}^2}{S_{xx}}}.
+\]
+这和你在一元笔记 §6.1、§6.3 里的公式连根号的位置都一模一样！
+
+\subsection{单个系数的假设检验与置信区间}
+
+有了枢轴量 $T_j = \dfrac{\widehat{\beta}_j - \beta_j}{\SE(\widehat{\beta}_j)} \sim t_{n-p-1}$，后面所有的检验与区间公式完全照搬一元笔记 §6.2（只需把自由度 $n-2$ 换成 $n-p-1$）：
+\begin{itemize}[topsep=2pt, itemsep=3pt]
+    \item \textbf{检验任意给定值 $H_0: \beta_j = k$ 对 $H_1: \beta_j \neq k$：}计算检验统计量的观测值
+    \[
+    t_{\mathrm{obs}} = \frac{\widehat{\beta}_j - k}{\SE(\widehat{\beta}_j)}.
+    \]
+    记 $q = t_{1-\alpha/2,\,n-p-1}$ 为自由度 $n-p-1$ 的 $t$ 分布上侧 $\alpha/2$ 临界值（即满足 $P(|t_{n-p-1}| \le q) = 1-\alpha$）。若 $|t_{\mathrm{obs}}| > q$，则在显著性水平 $\alpha$ 下拒绝 $H_0$；双侧 $p$ 值为 $p\text{-value} = 2 P\big(t_{n-p-1} \ge |t_{\mathrm{obs}}|\big)$。\\
+    最常见的是取 $k = 0$，即检验 \textbf{$H_0: \beta_j = 0$（控制模型中其余变量后，$x_j$ 的偏斜率是否为零）}，此时 $t_{\mathrm{obs}} = \widehat{\beta}_j / \SE(\widehat{\beta}_j)$。
+    \item \textbf{参数 $\beta_j$ 的 $100(1-\alpha)\%$ 双侧置信区间：}由 $P\big(-q \le \frac{\widehat{\beta}_j - \beta_j}{\SE(\widehat{\beta}_j)} \le q\big) = 1 - \alpha$，同乘正数 $\SE(\widehat{\beta}_j)$ 并把 $\beta_j$ 移到中间，得：
+    \begin{equation}
+    \label{eq:ci_beta_j}
+    \boxed{\widehat{\beta}_j \pm t_{1-\alpha/2,\,n-p-1}\,\SE(\widehat{\beta}_j) = \widehat{\beta}_j \pm t_{1-\alpha/2,\,n-p-1}\, S \sqrt{v_{jj}}.}
+    \end{equation}
+    同样地，候选值 $k$ 落在 $100(1-\alpha)\%$ 置信区间之外，当且仅当双侧 $t$ 检验在水平 $\alpha$ 下拒绝 $H_0: \beta_j = k$。
+\end{itemize}
+
+\subsection{多元回归的新本领：检验两个系数的关系（如 $H_0: \beta_1 = \beta_2$）}
+
+在一元回归里只有 1 个斜率，而在多元回归里，我们经常会问涉及\textbf{多个系数线性组合}的实际问题。例如在 8 名学生成绩算例中：
+\begin{quote}
+“每周多刷 1 小时题带来的成绩提升（$\beta_1$），和入学摸底基础多 1 分带来的成绩提升（$\beta_2$），是不是一样大？即如何检验 $H_0: \beta_1 = \beta_2$ 对 $H_1: \beta_1 \neq \beta_2$？”
+\end{quote}
+很多初学者遇到这道题会束手无策，或者误以为“分别看 $\beta_1$ 和 $\beta_2$ 的置信区间有没有交集”。其实，只需把原假设改写成\textbf{一个标量参数等于零}：
+\[
+H_0: \beta_1 - \beta_2 = 0 \quad \Longleftrightarrow \quad H_0: c^T \beta = 0, \qquad \text{其中 } c = (0,\, 1,\, -1,\, 0,\, \dots,\, 0)^T.
+\]
+更一般地，对任意给定的常数列向量 $c = (c_0, c_1, \dots, c_p)^T \neq 0$，记目标参数为 $\theta = c^T \beta = \sum_{j=0}^p c_j \beta_j$，其最小二乘估计量为 $\widehat{\theta} = c^T \widehat{\beta}$。由第 5.4 节式 \eqref{eq:c_beta_normal}，我们早就知道：
+\[
+c^T \widehat{\beta} \sim N\!\big(c^T\beta,\; \sigma^2 c^T(X^T X)^{-1}c\big), \qquad \text{且 } c^T\widehat{\beta} \;\indep\; S^2.
+\]
+把 $\sigma$ 替换成 $S$，和单系数完全一样的推导给出：
+\begin{equation}
+\label{eq:t_linear_comb}
+\boxed{T_c = \frac{c^T \widehat{\beta} - c^T \beta}{\SE(c^T \widehat{\beta})} \sim t_{n-p-1}, \qquad \text{其中 } \SE(c^T \widehat{\beta}) = S \sqrt{c^T (X^T X)^{-1} c}.}
+\end{equation}
+
+特别地，当检验 $H_0: \beta_1 - \beta_2 = 0$ 时，估计量是 $\widehat{\beta}_1 - \widehat{\beta}_2$，它的方差和标准误怎么展开？回忆基础概率论里的差方差公式 $\Var(A - B) = \Var(A) + \Var(B) - 2\Cov(A, B)$：
+\begin{equation}
+\label{eq:se_diff_beta}
+\boxed{\SE(\widehat{\beta}_1 - \widehat{\beta}_2) = \sqrt{\widehat{\Var}(\widehat{\beta}_1) + \widehat{\Var}(\widehat{\beta}_2) - 2\,\widehat{\Cov}(\widehat{\beta}_1, \widehat{\beta}_2)} = S \sqrt{v_{11} + v_{22} - 2 v_{12}}.}
+\end{equation}
+
+\begin{warnbox}[算 $\widehat{\beta}_1 - \widehat{\beta}_2$ 的标准误时，千万别漏掉协方差 $-2v_{12}$！]
+在一元回归里，不同样本之间独立，我们习惯了“方差直接相加”。但在同一个多元回归模型里，不同斜率估计量 $\widehat{\beta}_1$ 和 $\widehat{\beta}_2$ 是由同一批数据算出来的，它们之间通常\textbf{不独立}（协方差 $\sigma^2 v_{12} \neq 0$）！因此计算 $\widehat{\beta}_1 - \widehat{\beta}_2$ 或 $\widehat{\beta}_1 + \widehat{\beta}_2$ 的标准误时，必须从协方差矩阵 $S^2(X^T X)^{-1}$ 的非对角线上把协方差项请出来！
+\end{warnbox}
+
+\subsection{怎样正确解读多元 $t$ 检验？（三个最常见的认识误区）}
+
+\begin{enumerate}[label=\textbf{误区 \arabic*：}, leftmargin=4.2em, topsep=2pt, itemsep=3pt]
+    \item \textbf{把“$H_0: \beta_j = 0$ 不被拒绝”说成“自变量 $x_j$ 与响应 $Y$ 没有关系”。}\\
+    准确解读必须是：\textbf{“在已经包含了模型中其余自变量的前提下，数据没有提供足够证据表明加入 $x_j$ 还能带来额外的线性解释力。”} 很可能 $x_j$ 本身与 $Y$ 关系极强，但因为模型里已经有一个和 $x_j$ 高度重合的替身变量（例如模型里已经有了“每周刷题分钟数”，再加入“每周刷题小时数”），$x_j$ 的偏斜率检验就会不显著。
+    \item \textbf{困惑于“为什么 $x_1$ 在一元回归里极显著，放进多元回归后 $t$ 统计量却变小甚至不显著了？”}\\
+    这有两个原因（第 2 章都推过了）：一是分子变了——控制其他混杂变量后，偏斜率 $\widehat{\beta}_1$ 可能比一元总斜率 $\widetilde{\beta}_1$ 小；二是分母变了——方差膨胀因子 $\mathrm{VIF}_1 = 1/(1-R_1^2)$ 让分母里的 $(X^T X)^{-1}$ 对角元变大。
+    \item \textbf{看到两个变量 $x_1, x_2$ 的单个 $t$ 检验都不显著，就同时把 $x_1$ 和 $x_2$ 一起从模型里删掉！}\\
+    绝对不行！每个 $t$ 检验问的都是“\textbf{留着对方}，单删我自己行不行？”。如果 $x_1$ 和 $x_2$ 高度相关（比如都是衡量学习投入的指标），留着 $x_2$ 时删 $x_1$ 没损失（$t_1$ 不显著），留着 $x_1$ 时删 $x_2$ 也没损失（$t_2$ 不显著），但如果你\textbf{把两个同时删掉}，模型就会瞬间崩塌！要判断能不能同时删掉两个变量，必须用第 9 章的\textbf{部分 $F$ 检验}。
+\end{enumerate}
+
+\begin{exambox}[8 名学生数据的完整 $t$ 检验、置信区间与 $H_0: \beta_1 = \beta_2$ 检验]
+在第 3.5 节中，我们已经算出 $\widehat{\beta} = (46, 3, 4)^T$，残差平方和 $\SSE = 20$。
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=3pt]
+    \item \textbf{计算误差方差估计量 $S^2$ 与协方差矩阵估计量 $S^2 (X^T X)^{-1}$：}\\
+    样本量 $n = 8$，自变量个数 $p = 2$，故残差自由度为 $\mathrm{df} = n - p - 1 = 8 - 2 - 1 = 5$。
+    \[
+    S^2 = \MSE = \frac{\SSE}{n - p - 1} = \frac{20}{5} = 4, \qquad S = \sqrt{4} = 2.
+    \]
+    将 $S^2 = 4$ 乘上第 3.5 节求出的逆矩阵 $(X^T X)^{-1}$（式 \eqref{eq:XtX_inv_example}），得到估计的协方差矩阵：
+    \begin{equation}
+    \label{eq:est_cov_example}
+    \widehat{\Cov}(\widehat{\beta}) = S^2 (X^T X)^{-1} = 4 \begin{pmatrix}
+    1.125 & -0.10 & -0.10 \\
+    -0.10 & 0.05 & -0.05 \\
+    -0.10 & -0.05 & 0.10
+    \end{pmatrix} = \begin{pmatrix}
+    4.5 & -0.4 & -0.4 \\
+    -0.4 & 0.2 & -0.2 \\
+    -0.4 & -0.2 & 0.4
+    \end{pmatrix}.
+    \end{equation}
+    \item \textbf{读对角线求标准误与单个系数的 $t$ 检验（取 $\alpha = 0.05$，查表得 $t_{0.975,\,5} = 2.571$）：}
+    \begin{itemize}[topsep=2pt, itemsep=2pt]
+        \item 对 $\beta_1$（刷题时长偏斜率）：$\widehat{\Var}(\widehat{\beta}_1) = 0.2 \implies \SE(\widehat{\beta}_1) = \sqrt{0.2} \approx 0.4472$。\\
+        检验 $H_0: \beta_1 = 0$：$t_1 = \dfrac{3}{\sqrt{0.2}} = 3\sqrt{5} \approx \mathbf{6.708} > 2.571$，拒绝 $H_0$！\\
+        $\beta_1$ 的 95\% 置信区间：$3 \pm 2.571 \times 0.4472 = 3 \pm 1.150 = \mathbf{[1.850,\; 4.150]}$。
+        \item 对 $\beta_2$（摸底基础偏斜率）：$\widehat{\Var}(\widehat{\beta}_2) = 0.4 \implies \SE(\widehat{\beta}_2) = \sqrt{0.4} \approx 0.6325$。\\
+        检验 $H_0: \beta_2 = 0$：$t_2 = \dfrac{4}{\sqrt{0.4}} = 2\sqrt{10} \approx \mathbf{6.325} > 2.571$，拒绝 $H_0$！\\
+        $\beta_2$ 的 95\% 置信区间：$4 \pm 2.571 \times 0.6325 = 4 \pm 1.626 = \mathbf{[2.374,\; 5.626]}$。
+        \item 对 $\beta_0$（截距）：$\widehat{\Var}(\widehat{\beta}_0) = 4.5 \implies \SE(\widehat{\beta}_0) = \sqrt{4.5} \approx 2.1213$，95\% 置信区间为 $46 \pm 2.571 \times 2.1213 = [40.546,\; 51.454]$。
+    \end{itemize}
+    \item \textbf{检验线性组合 $H_0: \beta_1 = \beta_2$（即 $\beta_1 - \beta_2 = 0$）：}\\
+    点估计为 $\widehat{\beta}_1 - \widehat{\beta}_2 = 3 - 4 = -1$。从矩阵 \eqref{eq:est_cov_example} 中读取 $\widehat{\Var}(\widehat{\beta}_1) = 0.2$，$\widehat{\Var}(\widehat{\beta}_2) = 0.4$，以及非对角线上的协方差 $\widehat{\Cov}(\widehat{\beta}_1, \widehat{\beta}_2) = -0.2$。代入式 \eqref{eq:se_diff_beta}：
+    \[
+    \SE(\widehat{\beta}_1 - \widehat{\beta}_2) = \sqrt{0.2 + 0.4 - 2\times (-0.2)} = \sqrt{0.6 + 0.4} = \sqrt{1.0} = \mathbf{1} \text{（精确整数！）}.
+    \]
+    于是检验统计量为 $t_{\mathrm{obs}} = \dfrac{-1 - 0}{1} = -1.0$。因为 $|t_{\mathrm{obs}}| = 1.0 < 2.571$，我们在 $\alpha = 0.05$ 下不拒绝 $H_0$（$\beta_1 - \beta_2$ 的 95\% 置信区间为 $-1 \pm 2.571 = [-3.571,\; 1.571]$，包含 $0$）。
+\end{enumerate}
+\end{exambox}
+
+\newpage
+% ====================================================================
+\section{模型预测：平均响应的置信区间与新观测的预测区间}
+\markboth{第 8 章\quad 模型预测：置信区间与预测区间}{}
+% ====================================================================
+
+\begin{recallbox}[笔记 §7 的三个量、两个区间与“那个额外的 1”]
+在简单线性回归笔记第 7 节中，对预先给定的新自变量值 $x_h$，你把预测问题梳理得清清楚楚：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=1pt]
+    \item 区分三个量：固定但未知的真实平均响应 $\mu_h = \beta_0 + \beta_1 x_h$、随训练样本波动的平均响应估计量 $\widehat{\mu}_h = \widehat{\beta}_0 + \widehat{\beta}_1 x_h$、带新个体自身误差的独立新观测 $Y_h^{\mathrm{new}} = \mu_h + \varepsilon_h^{\mathrm{new}}$；
+    \item 定义杠杆值 $h_h = \dfrac{1}{n} + \dfrac{(x_h - \bar{x})^2}{S_{xx}}$，算出 $\Var(\widehat{\mu}_h) = \sigma^2 h_h$，预测误差方差 $\Var(Y_h^{\mathrm{new}} - \widehat{\mu}_h) = \sigma^2(1 + h_h)$；
+    \item 得到平均响应的置信区间 $\widehat{\mu}_h \pm q S\sqrt{h_h}$，以及新观测的预测区间 $\widehat{\mu}_h \pm q S\sqrt{1 + h_h}$——根号里多出来的那个 \textbf{$1$}，代表新个体自身不可消除的随机波动 $\varepsilon_h^{\mathrm{new}}$。
+\end{enumerate}
+\end{recallbox}
+
+好消息是：\textbf{这一整章从头到尾的公式，和简单线性回归笔记第 7 节长得一模一样}！唯一的变化是：一个新的设计点不再是一个标量 $x_h$，而是一个包含截距 $1$ 和 $p$ 个自变量值的 $(p+1)\times 1$ 列向量：
+\begin{equation}
+\label{eq:xh_vec}
+x_h = \begin{pmatrix} 1 \\ x_{h1} \\ x_{h2} \\ \vdots \\ x_{hp} \end{pmatrix}, \qquad
+x_h^T = (1,\, x_{h1},\, x_{h2},\, \dots,\, x_{hp}).
+\end{equation}
+
+\subsection{点估计相同、目标不同：先分清三个量}
+
+完全照搬一元笔记 §7 开头的表格，对于给定的新设计点 $x_h$，我们区分以下三个量：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{p{2.4cm}p{5.5cm}p{5.2cm}}
+\toprule
+\textbf{名称} & \textbf{矩阵记号与展开式} & \textbf{随机性来源} \\
+\midrule
+真实平均响应 & $\mu_h = x_h^T \beta = \beta_0 + \beta_1 x_{h1} + \dots + \beta_p x_{hp}$ & 固定但未知的参数组合（常数） \\
+平均响应估计量 & $\widehat{\mu}_h = x_h^T \widehat{\beta} = \widehat{\beta}_0 + \widehat{\beta}_1 x_{h1} + \dots + \widehat{\beta}_p x_{hp}$ & 随机性来自训练样本 $Y_1,\dots,Y_n$ \\
+独立的新个体观测 & $Y_h^{\mathrm{new}} = x_h^T \beta + \varepsilon_h^{\mathrm{new}} = \mu_h + \varepsilon_h^{\mathrm{new}}$ & 既含未知均值，又含新个体误差 $\varepsilon_h^{\mathrm{new}} \sim N(0,\sigma^2)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+无论是估计“所有特征为 $x_h$ 的对象的平均响应 $\mu_h$”，还是预测“某一个特征为 $x_h$ 的新个体的实际响应 $Y_h^{\mathrm{new}}$”（因为 $\E(\varepsilon_h^{\mathrm{new}}) = 0$，我们对 $\varepsilon_h^{\mathrm{new}}$ 最好的点预测就是 $0$），\textbf{两者的点估计完全相同，都是 $\widehat{Y}_h = \widehat{\mu}_h = x_h^T \widehat{\beta}$}。但它们的不确定性大小截然不同！
+
+\subsection{平均响应 $\mu_h$ 的置信区间与杠杆值 $h_h = x_h^T(X^T X)^{-1}x_h$}
+
+仔细看 $\widehat{\mu}_h = x_h^T \widehat{\beta}$：这不就是第 5.4 节式 \eqref{eq:c_beta_normal} 里的线性组合 $c^T \widehat{\beta}$（只需把常数向量 $c$ 取成 $x_h$）吗？！
+在一元笔记 §7.1 中，为了绕开 $\widehat{\beta}_0$ 与 $\widehat{\beta}_1$ 的非零协方差，你特意把 $\widehat{\mu}_h$ 改写成了中心化形式 $\bar{Y} + \widehat{\beta}_1(x_h - \bar{x})$。而在矩阵语言下，协方差矩阵 $\Cov(\widehat{\beta}) = \sigma^2(X^T X)^{-1}$ 已经把所有方差和协方差都装在里面了，我们直接套用式 \eqref{eq:c_beta_normal}，一行就能写出 $\widehat{\mu}_h$ 的均值、方差与正态分布：
+\begin{equation}
+\label{eq:mu_hat_dist}
+\boxed{\E(\widehat{\mu}_h) = x_h^T \beta = \mu_h, \qquad \Var(\widehat{\mu}_h) = \sigma^2 x_h^T (X^T X)^{-1} x_h = \sigma^2 h_h, \qquad \widehat{\mu}_h \sim N(\mu_h,\; \sigma^2 h_h),}
+\end{equation}
+其中标量 $h_h$ 定义为新点 $x_h$ 处的\textbf{杠杆值（leverage）}：
+\begin{equation}
+\label{eq:hh_mlr}
+\boxed{h_h = x_h^T (X^T X)^{-1} x_h.}
+\end{equation}
+（顺便一提：如果 $x_h^T$ 恰好是训练样本设计矩阵 $X$ 的第 $i$ 行，那么 $h_i = x_i^T(X^T X)^{-1}x_i$ 正好就是第 4.2 节帽子矩阵 $H = X(X^T X)^{-1}X^T$ 主对角线上的第 $(i,i)$ 个元素 $H_{ii}$！这就是为什么两者都用字母 $h$ 表示。）
+
+\paragraph{【代回 $p=1$ 硬核检验】$x_h^T (X^T X)^{-1} x_h$ 真的等于 $\dfrac{1}{n} + \dfrac{(x_h - \bar{x})^2}{S_{xx}}$ 吗？}
+我们把 $p=1$ 时的 $x_h = \begin{pmatrix} 1 \\ x_h \end{pmatrix}$ 和第 3.3 节算出的 $2\times 2$ 逆矩阵 \eqref{eq:XtX_inv_p1} 代入 $x_h^T (X^T X)^{-1} x_h$，亲手乘开：
+\begin{align*}
+x_h^T (X^T X)^{-1} x_h
+&= \begin{pmatrix} 1 & x_h \end{pmatrix}
+\begin{pmatrix} \dfrac{1}{n} + \dfrac{\bar{x}^2}{S_{xx}} & -\dfrac{\bar{x}}{S_{xx}} \\[0.8em] -\dfrac{\bar{x}}{S_{xx}} & \dfrac{1}{S_{xx}} \end{pmatrix}
+\begin{pmatrix} 1 \\[0.4em] x_h \end{pmatrix} \\
+&= 1^2 \cdot \left(\frac{1}{n} + \frac{\bar{x}^2}{S_{xx}}\right) + 2 \cdot 1 \cdot x_h \left(-\frac{\bar{x}}{S_{xx}}\right) + x_h^2 \cdot \frac{1}{S_{xx}} \\
+&= \frac{1}{n} + \frac{\bar{x}^2 - 2 x_h \bar{x} + x_h^2}{S_{xx}}
+= \frac{1}{n} + \frac{(x_h - \bar{x})^2}{S_{xx}}.
+\end{align*}
+一模一样！而且如果把一般 $p$ 个自变量的 $(X^T X)^{-1}$ 按截距和斜率分块（记新点的 $p$ 个自变量与样本均值之差为 $d_h = (x_{h1}-\bar{x}_1, \dots, x_{hp}-\bar{x}_p)^T$，中心化平方和矩阵为 $\mathbf{S}$），同样的展开会给出多元杠杆值的\textbf{中心化形式}：
+\begin{equation}
+\label{eq:hh_centered}
+\boxed{h_h = x_h^T (X^T X)^{-1} x_h = \frac{1}{n} + (x_{h,(1:p)} - \bar{x})^T \mathbf{S}^{-1} (x_{h,(1:p)} - \bar{x}).}
+\end{equation}
+从式 \eqref{eq:hh_centered} 可以清楚地看到：当预测点恰好在样本中心 $x_{h,(1:p)} = \bar{x}$ 时，后面那项二次型为 $0$，杠杆值取得最小值 $h_h = \dfrac{1}{n}$；预测点离样本中心越远，$h_h$ 越大，预测的不确定性也就越大！
+
+再由 $\widehat{\mu}_h \indep S^2$，将 $\Var(\widehat{\mu}_h) = \sigma^2 h_h$ 中的 $\sigma$ 换成 $S$，即得枢轴量 $\dfrac{\widehat{\mu}_h - \mu_h}{S\sqrt{h_h}} \sim t_{n-p-1}$，从而得到平均响应 $\mu_h$ 的 $100(1-\alpha)\%$ 双侧置信区间：
+\begin{equation}
+\label{eq:ci_mu_h}
+\boxed{\mu_h \text{ 的 } 100(1-\alpha)\% \text{ 置信区间：}\quad x_h^T\widehat{\beta} \;\pm\; t_{1-\alpha/2,\,n-p-1}\, S \sqrt{x_h^T(X^T X)^{-1}x_h}.}
+\end{equation}
+
+\subsection{新观测 $Y_h^{\mathrm{new}}$ 的预测区间：为什么根号里还是多一个 $1$？}
+
+\begin{recallbox}[笔记 §7.2--§7.3 的预测误差分解]
+在一元笔记 §7.2 中，你把新个体的预测误差拆成了两项之和：
+\[
+Y_h^{\mathrm{new}} - \widehat{\mu}_h = \varepsilon_h^{\mathrm{new}} + (\mu_h - \widehat{\mu}_h).
+\]
+第一项 $\varepsilon_h^{\mathrm{new}}$ 来自新个体自身的随机波动（方差为 $\sigma^2$），第二项 $\mu_h - \widehat{\mu}_h$ 来自旧训练样本估计回归超平面的误差（方差为 $\sigma^2 h_h$）。因为新观测独立于旧训练样本，两项相互独立，方差直接相加！
+\end{recallbox}
+
+这个推导在多元回归里\textbf{连一个标点符号都不用改}：
+\[
+\E(Y_h^{\mathrm{new}} - \widehat{\mu}_h) = 0, \qquad
+\Var(Y_h^{\mathrm{new}} - \widehat{\mu}_h) = \Var(\varepsilon_h^{\mathrm{new}}) + \Var(\widehat{\mu}_h) = \sigma^2 + \sigma^2 h_h = \sigma^2(1 + h_h).
+\]
+由于两个独立正态变量之和仍为正态，且旧样本的 $S^2$ 既独立于 $\widehat{\mu}_h$（第 6.1 节），又独立于新个体的 $\varepsilon_h^{\mathrm{new}}$，因此预测误差 $Y_h^{\mathrm{new}} - \widehat{\mu}_h$ 与 $S^2$ 相互独立！将 $\sigma$ 替换为 $S$，立即得到枢轴量 $\dfrac{Y_h^{\mathrm{new}} - \widehat{\mu}_h}{S\sqrt{1 + h_h}} \sim t_{n-p-1}$ 及新个体观测 $Y_h^{\mathrm{new}}$ 的 $100(1-\alpha)\%$ 双侧预测区间：
+\begin{equation}
+\label{eq:pi_y_new}
+\boxed{Y_h^{\mathrm{new}} \text{ 的 } 100(1-\alpha)\% \text{ 预测区间：}\quad x_h^T\widehat{\beta} \;\pm\; t_{1-\alpha/2,\,n-p-1}\, S \sqrt{1 + x_h^T(X^T X)^{-1}x_h}.}
+\end{equation}
+
+\subsection{多元回归特有的陷阱：隐性外推（Hidden Extrapolation）}
+
+在一元回归里，判断一个预测点 $x_h$ 是不是“外推（extrapolation）”非常容易：只要看 $x_h$ 有没有跑出训练样本区间 $[\min_i x_i,\ \max_i x_i]$ 就行了。
+
+到了多元回归，事情变得狡猾得多！请看图 \ref{fig:hidden_extrap}（画的就是我们 8 名学生算例的 $(x_1, x_2)$ 散点图）：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 在训练样本中，刷题时长 $x_1$ 的范围是 $[3,\, 9]$，摸底基础 $x_2$ 的范围是 $[2,\, 6]$；
+    \item 现在来了一名新学生 $B$，他的每周刷题时长是 $x_1 = 8$ 小时（在 $[3,9]$ 范围内！），摸底基础是 $x_2 = 2$ 分（也在 $[2,6]$ 范围内！）。如果单看每一个变量，他完全在观测范围之内；
+    \item 但是把 $(x_1, x_2) = (8, 2)$ 画在图 \ref{fig:hidden_extrap} 的二维平面上，你会发现他远远偏离了原来的 8 个样本点组成的倾斜椭圆形数据云（原来的学生都是“基础高、刷题也多”或“基础低、刷题也少”，几乎没有“基础 2 分却每周刷题 8 小时”的组合）！
+\end{itemize}
+这种\textbf{“每个自变量单独看都在样本范围内，但组合起来却远离训练数据云”}的现象，就叫做\textbf{隐性外推（hidden extrapolation）}。
+
+当自变量个数 $p \ge 3$ 时，我们没法用肉眼画图看点有没有跑出数据云，那该靠什么指标报警呢？\textbf{就靠杠杆值 $h_h = x_h^T(X^T X)^{-1}x_h$！} 式 \eqref{eq:hh_centered} 中的二次型 $(x_{h,(1:p)}-\bar{x})^T \mathbf{S}^{-1} (x_{h,(1:p)}-\bar{x})$ 在统计学上叫做\textbf{马氏距离（Mahalanobis distance）}，它会自动把自变量之间的相关性考虑进去：只要新点 $x_h$ 往违背数据相关趋势的方向偏离，它的杠杆值 $h_h$ 就会急剧飙升，提醒你“这里已经没有附近的数据支撑了，预测区间会变得极宽，且高度依赖平面假设在空白区域继续成立”！
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82, >=Stealth]
+    % 坐标轴
+    \draw[->, thick] (1.5, 1.0) -- (10.2, 1.0) node[right, font=\small] {刷题时长 $x_1$（范围 $[3,9]$）};
+    \draw[->, thick] (1.5, 1.0) -- (1.5, 7.2) node[above, font=\small] {摸底基础 $x_2$（范围 $[2,6]$）};
+
+    % 刻度与网格框 [3,9] x [2,6]
+    \draw[dashed, gray!60] (3,2) rectangle (9,6);
+    \node[gray!80!black, font=\footnotesize, above right] at (3.05, 6.02) {单变量观测范围框 $[3,9]\times[2,6]$};
+
+    \foreach \x in {3,5,6,7,8,9}
+        \draw (\x, 1.0) -- (\x, 0.88) node[below, font=\footnotesize] {$\x$};
+    \foreach \y in {2,3,4,5,6}
+        \draw (1.5, \y) -- (1.38, \y) node[left, font=\footnotesize] {$\y$};
+
+    % 数据云椭圆 (中心 (6,4), 沿正相关方向倾斜)
+    \begin{scope}[shift={(6,4)}, rotate=32]
+        \fill[slrbg, draw=slrblue, thick, opacity=0.75] (0,0) ellipse (3.7cm and 1.25cm);
+    \end{scope}
+    \node[slrblue, font=\footnotesize\bfseries] at (4.4, 4.9) {训练数据云};
+
+    % 8 个训练样本点: (3,2), (5,2), (3,3), (7,3), (5,5), (9,5), (7,6), (9,6)
+    \foreach \px/\py/\id in {3/2/1, 5/2/2, 3/3/3, 7/3/4, 5/5/5, 9/5/6, 7/6/7, 9/6/8} {
+        \fill[slrblue] (\px, \py) circle (3.2pt);
+    }
+
+    % 样本中心 (6,4)
+    \fill[laorange] (6,4) circle (3.8pt) node[below right, font=\footnotesize\bfseries] {中心 $(\bar{x}_1,\bar{x}_2)=(6,4)$（$h=0.125$）};
+
+    % 云内预测点 A (7,6)
+    \draw[very thick, analogygreen] (7,6) circle (5.5pt);
+    \node[analogygreen, font=\footnotesize\bfseries, above] at (7, 6.18) {点 $A(7,6)$：顺应趋势，$h_A = 0.375$};
+
+    % 隐性外推点 B (8,2)
+    \fill[warnred] (8,2) circle (4.2pt);
+    \draw[very thick, warnred] (8,2) circle (6.5pt);
+    \node[warnred, font=\footnotesize\bfseries, below left, align=center] at (9.6, 1.85) {隐性外推点 $B(8,2)$：\\单变量都在框内，但远离数据云（$h_B = 1.125$）！};
+\end{tikzpicture}
+\caption{多元回归中的隐性外推示意图：点 $B(8,2)$ 的 $x_1 \in [3,9]$、$x_2 \in [2,6]$，单看每个变量都没有越界，但它处在 $(x_1,x_2)$ 联合数据云之外的空白区，杠杆值高达 $h_B = 1.125$，是点 $A(7,6)$ 的 3 倍。}
+\label{fig:hidden_extrap}
+\end{figure}
+
+\begin{exambox}[手算对比云内点 $A(7,6)$ 与隐性外推点 $B(8,2)$ 的置信区间和预测区间]
+在 8 名学生数据中，$\widehat{\beta} = (46, 3, 4)^T$，$S^2 = 4$（$S=2$），$\mathrm{df}=5$，$t_{0.975,\,5} = 2.571$。利用中心化杠杆公式 \eqref{eq:hh_centered}，其中 $\mathbf{S}^{-1} = \begin{pmatrix} 0.05 & -0.05 \\ -0.05 & 0.10 \end{pmatrix}$，$\bar{x} = (6,4)^T$：
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=3pt]
+    \item \textbf{对云内点 $A$（$x_A = (1, 7, 6)^T$，偏移 $d_A = (7-6,\, 6-4)^T = (1, 2)^T$）：}
+    \begin{itemize}[topsep=2pt, itemsep=1pt]
+        \item 点预测值：$\widehat{\mu}_A = 46 + 3\times 7 + 4\times 6 = 46 + 21 + 24 = \mathbf{91}$ 分；
+        \item 杠杆值：$h_A = \frac{1}{8} + (1, 2)\begin{pmatrix} 0.05 & -0.05 \\ -0.05 & 0.10 \end{pmatrix}\begin{pmatrix} 1 \\ 2 \end{pmatrix} = 0.125 + (1, 2)\begin{pmatrix} -0.05 \\ 0.15 \end{pmatrix} = 0.125 + 0.25 = \mathbf{0.375} = \frac{3}{8}$；
+        \item 平均响应 $\mu_A$ 的 95\% 置信区间：$\SE(\widehat{\mu}_A) = 2\sqrt{0.375} = \sqrt{1.5} \approx 1.2247$，区间为 $91 \pm 2.571\times 1.2247 = 91 \pm 3.149 = \mathbf{[87.851,\; 94.149]}$；
+        \item 新个体 $Y_A^{\mathrm{new}}$ 的 95\% 预测区间：$\SE_{\mathrm{pred}} = 2\sqrt{1 + 0.375} = \sqrt{5.5} \approx 2.3452$，区间为 $91 \pm 2.571\times 2.3452 = 91 \pm 6.030 = \mathbf{[84.970,\; 97.030]}$。
+    \end{itemize}
+    \item \textbf{对隐性外推点 $B$（$x_B = (1, 8, 2)^T$，偏移 $d_B = (8-6,\, 2-4)^T = (2, -2)^T$）：}
+    \begin{itemize}[topsep=2pt, itemsep=1pt]
+        \item 点预测值：$\widehat{\mu}_B = 46 + 3\times 8 + 4\times 2 = 46 + 24 + 8 = \mathbf{78}$ 分；
+        \item 杠杆值：$h_B = \frac{1}{8} + (2, -2)\begin{pmatrix} 0.05 & -0.05 \\ -0.05 & 0.10 \end{pmatrix}\begin{pmatrix} 2 \\ -2 \end{pmatrix} = 0.125 + (2, -2)\begin{pmatrix} 0.20 \\ -0.30 \end{pmatrix} = 0.125 + 1.0 = \mathbf{1.125} = \frac{9}{8}$；
+        \item 平均响应 $\mu_B$ 的 95\% 置信区间：$\SE(\widehat{\mu}_B) = 2\sqrt{9/8} = \sqrt{4.5} \approx 2.1213$，区间为 $78 \pm 2.571\times 2.1213 = 78 \pm 5.454 = \mathbf{[72.546,\; 83.454]}$（宽度比点 $A$ 暴涨了 73\%！）；
+        \item 新个体 $Y_B^{\mathrm{new}}$ 的 95\% 预测区间：$\SE_{\mathrm{pred}} = 2\sqrt{1 + 9/8} = \sqrt{8.5} \approx 2.9155$，区间为 $78 \pm 2.571\times 2.9155 = 78 \pm 7.496 = \mathbf{[70.504,\; 85.496]}$。
+    \end{itemize}
+\end{enumerate}
+\end{exambox}
+
+
+\newpage
+% ====================================================================
+\section{平方和分解、ANOVA、$F$ 检验与决定系数 $R^2$}
+\markboth{第 9 章\quad 平方和分解、ANOVA、$F$ 检验与 $R^2$}{}
+% ====================================================================
+
+\begin{recallbox}[笔记 §8 与 §9 的核心脉络]
+在简单线性回归笔记第 8 节和第 9 节中，你完成了整章的收官拼图：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=1pt]
+    \item 利用 $Y_i - \bar{Y} = (\widehat{Y}_i - \bar{Y}) + e_i$ 和残差正交性质消掉交叉项，证出 $\SST = \SSR + \SSE$；
+    \item 在 $H_0: \beta_1 = 0$ 下，由 $\SSR/\sigma^2 \sim \chi^2_1$、$\SSE/\sigma^2 \sim \chi^2_{n-2}$ 且二者独立，构造出 $F = \dfrac{\SSR/1}{\SSE/(n-2)} \sim F_{1,n-2}$，并发现一元回归中 $F = t^2$；
+    \item 定义 $R^2 = \SSR/\SST = 1 - \SSE/\SST$，并证出一元带截距回归中 $R^2 = r_{xy}^2$。
+\end{enumerate}
+\end{recallbox}
+
+到了多元回归，平方和分解 $\SST = \SSR + \SSE$ 的代数证明几乎原封不动；但 \textbf{$F$ 检验与 $t$ 检验的等价性、以及 $R^2 = r_{xy}^2$ 的性质，在这里发生了根本性的变化}！
+
+\subsection{平方和分解 $\SST = \SSR + \SSE$：正交性再次消掉交叉项}
+
+完全沿用一元笔记 §8.1 的定义，假设多元回归模型\textbf{包含截距项}（即设计矩阵 $X$ 的第 0 列是全 1 向量 $\one$），定义三个平方和：
+\begin{align}
+\text{总平方和（Total SS）：}\quad \SST &= \sum_{i=1}^n (Y_i - \bar{Y})^2 = \|Y - \bar{Y}\one\|^2, \label{eq:sst_def} \\
+\text{回归平方和（Regression SS）：}\quad \SSR &= \sum_{i=1}^n (\widehat{Y}_i - \bar{Y})^2 = \|\widehat{Y} - \bar{Y}\one\|^2, \label{eq:ssr_def} \\
+\text{残差平方和（Error SS）：}\quad \SSE &= \sum_{i=1}^n (Y_i - \widehat{Y}_i)^2 = \sum_{i=1}^n e_i^2 = \|e\|^2. \label{eq:sse_def}
+\end{align}
+把总偏差向量拆成两段：$Y - \bar{Y}\one = (\widehat{Y} - \bar{Y}\one) + e$。两边取模长平方（展开平方和）：
+\[
+\SST = \|(\widehat{Y} - \bar{Y}\one) + e\|^2 = \|\widehat{Y} - \bar{Y}\one\|^2 + \|e\|^2 + 2(\widehat{Y} - \bar{Y}\one)^T e = \SSR + \SSE + 2\sum_{i=1}^n (\widehat{Y}_i - \bar{Y}) e_i.
+\]
+在一元笔记 §8.1 中，你是把 $\widehat{Y}_i - \bar{Y}$ 改写成 $\widehat{\beta}_1(x_i - \bar{x})$ 来证明交叉项为 0 的；在多元回归里，我们有 $p$ 个自变量，同样可以把 $\widehat{Y} = X\widehat{\beta}$ 和 $\bar{Y}\one$ 展开（或者直接用第 4.3 节已经证过的两条正交性质 $\widehat{Y}^T e = (X\widehat{\beta})^T e = \widehat{\beta}^T(X^T e) = 0$ 与 $\one^T e = 0$）：
+\[
+(\widehat{Y} - \bar{Y}\one)^T e = \widehat{Y}^T e - \bar{Y}(\one^T e) = 0 - \bar{Y}\cdot 0 = 0.
+\]
+交叉项瞬间消失！这就证明了（对应图 \ref{fig:geometry_proj} 中的直角三角形勾股定理）：
+\begin{equation}
+\label{eq:anova_identity}
+\boxed{\SST = \SSR + \SSE.}
+\end{equation}
+\textbf{请特别注意前提条件：}上面的 $\one^T e = \sum_{i=1}^n e_i = 0$ 之所以成立，是因为模型里含有截距 $\beta_0$（即 $\one$ 在 $X$ 的列空间里）。如果一个回归模型强行不设截距（过原点回归），一般就没有 $\sum e_i = 0$，此时 $\SST = \SSR + \SSE$ 不再成立！
+
+\subsection{多元 ANOVA 表与整体 $F$ 检验（Overall $F$-test）}
+
+现在我们把一元笔记 §8.2 的方差分析（ANOVA）表搬到多元回归。各平方和的自由度我们在第 4.3 节已经从几何维数看得很清楚了：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item $\SST = \|Y - \bar{Y}\one\|^2$ 因为减去了样本均值 $\bar{Y}$（受 1 条约束 $\one^T(Y - \bar{Y}\one) = 0$），自由度为 $\mathbf{n - 1}$；
+    \item $\SSE = \|e\|^2$ 受 $p+1$ 条正规方程约束 $X^T e = 0$，自由度为 $\mathbf{n - p - 1}$；
+    \item $\SSR = \|\widehat{Y} - \bar{Y}\one\|^2$ 在 $p+1$ 维列空间 $\mathcal{C}(X)$ 中扣掉了常数方向 $\one$ 的 1 个维数，正好剩下 \textbf{$p$ 个斜率方向}，因此回归自由度为 $\mathbf{p}$！自由度依然满足加法分解：$p + (n - p - 1) = n - 1$。
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{多元线性回归的方差分析（ANOVA）表（带截距，$p$ 个自变量）}
+\label{tab:anova_mlr}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{变异来源} & \textbf{平方和（SS）} & \textbf{自由度（df）} & \textbf{均方（MS = SS / df）} & \textbf{整体 $F$ 统计量} \\
+\midrule
+回归（Regression） & $\SSR = \sum_{i=1}^n (\widehat{Y}_i - \bar{Y})^2$ & $p$ & $\MSR = \dfrac{\SSR}{p}$ & $F = \dfrac{\MSR}{\MSE}$ \\[0.4em]
+残差（Error）      & $\SSE = \sum_{i=1}^n (Y_i - \widehat{Y}_i)^2$ & $n - p - 1$ & $\MSE = \dfrac{\SSE}{n - p - 1}$ & \\[0.4em]
+\midrule
+总计（Total）      & $\SST = \sum_{i=1}^n (Y_i - \bar{Y})^2$ & $n - 1$ & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{整体 $F$ 检验到底在检验什么？它的 $F_{p,\,n-p-1}$ 分布从哪来？}
+在多元回归中，ANOVA 表最右边的 $F = \MSR/\MSE$ 叫做\textbf{整体显著性 $F$ 检验}，它检验的原假设是\textbf{所有 $p$ 个自变量的斜率同时为零}：
+\begin{equation}
+\label{eq:overall_F_H0}
+H_0: \beta_1 = \beta_2 = \dots = \beta_p = 0 \qquad \text{对} \qquad H_1: \beta_1, \dots, \beta_p \text{ 中至少有一个不为 } 0.
+\end{equation}
+换句话说，$H_0$ 认为“这 $p$ 个自变量全都毫无用处，真实模型只是一个常数均值 $Y_i = \beta_0 + \varepsilon_i$”。
+
+为什么在 $H_0$ 成立时，$F = \dfrac{\SSR/p}{\SSE/(n-p-1)}$ 服从自由度为 $(p,\, n-p-1)$ 的 $F$ 分布？用我们在第 6.1 节建立的正交坐标轴 $u_0, u_1, \dots, u_{n-1}$，\textbf{只需要三句话就能彻底看懂}（请对照一元笔记 §8.3 阅读）：
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=2pt]
+    \item 在第 6.1 节中，$u_0 = \one/\sqrt{n}$ 张成常数方向，而 $(u_0, u_1, \dots, u_p)$ 张成整个列空间 $\mathcal{C}(X)$。因此，拟合向量 $\widehat{Y}$ 减去均值向量 $\bar{Y}\one = (u_0^T Y) u_0$ 后，剩下的回归偏移向量 $\widehat{Y} - \bar{Y}\one$ \textbf{正好就是 $Y$ 在那 $p$ 个斜率正交方向 $u_1, u_2, \dots, u_p$ 上的投影之和}！
+    \item 当原假设 $H_0: \beta_1 = \dots = \beta_p = 0$ 成立时，$Y = \beta_0 \one + \varepsilon$。因为 $u_1, \dots, u_p$ 都与 $u_0$（即 $\one$）垂直，所以对于 $j = 1, \dots, p$，有 $u_j^T Y = u_j^T (\beta_0\one + \varepsilon) = u_j^T \varepsilon = \sigma Z_j$！于是回归平方和 $\SSR$ 就是这 $p$ 个正交方向上的坐标平方和：
+    \begin{equation}
+    \label{eq:SSR_in_Zj}
+    \text{在 } H_0 \text{ 下：}\quad \SSR = \|\widehat{Y} - \bar{Y}\one\|^2 = \sigma^2 \sum_{j=1}^p Z_j^2 \quad \Longrightarrow \quad \frac{\SSR}{\sigma^2} = \sum_{j=1}^p Z_j^2 \sim \chi^2_p.
+    \end{equation}
+    \item 回忆第 6.1 节式 \eqref{eq:chi2_mlr}：$\dfrac{\SSE}{\sigma^2} = \sum_{j=p+1}^{n-1} Z_j^2 \sim \chi^2_{n-p-1}$。你看：$\SSR/\sigma^2$ 只用了坐标 $(Z_1, \dots, Z_p)$，而 $\SSE/\sigma^2$ 只用了坐标 $(Z_{p+1}, \dots, Z_{n-1})$！两组标准正态坐标互不重叠，因此 \textbf{$\SSR/\sigma^2$ 与 $\SSE/\sigma^2$ 相互独立}！
+\end{enumerate}
+按照 $F$ 分布的定义（两个相互独立的卡方变量各自除以自由度之比），未知的 $\sigma^2$ 在分子分母中同时约掉，在 $H_0: \beta_1=\dots=\beta_p=0$ 下有：
+\begin{equation}
+\label{eq:overall_F_stat}
+\boxed{F = \frac{(\SSR/\sigma^2)/p}{(\SSE/\sigma^2)/(n - p - 1)} = \frac{\SSR/p}{\SSE/(n - p - 1)} = \frac{\MSR}{\MSE} \sim F_{p,\, n-p-1}.}
+\end{equation}
+当观测值 $F_{\mathrm{obs}} > F_{1-\alpha;\, p,\, n-p-1}$ 时拒绝 $H_0$（右尾检验，$p\text{-value} = P(F_{p,n-p-1} \ge F_{\mathrm{obs}})$）。
+
+\subsection{多元核心新工具：部分 $F$ 检验（比较“完整模型”与“约简模型”）}
+
+整体 $F$ 检验只能回答“全部 $p$ 个变量合在一起有没有用”，而单个 $t$ 检验只能回答“某 1 个变量有没有用”。在实际分析中，我们经常要问介于两者之间的问题：
+\begin{quote}
+“模型里已经有了一批基础变量，现在我打算\textbf{新加入一组（比如 $q$ 个）变量}，或者想检验\textbf{某 $q$ 个变量的系数是否可以同时设为 0}，该用什么检验？”
+\end{quote}
+这就是多元回归最重要的新工具——\textbf{部分 $F$ 检验（Partial $F$-test）}。为了让你一秒钟抓住它的精髓，我们先回头看一眼刚才的整体 $F$ 检验：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item 包含全部 $p$ 个自变量的模型 $Y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \varepsilon_i$，叫做\textbf{完整模型（Full Model）}，它的残差平方和是 $\SSE_F = \SSE$，残差自由度是 $\mathrm{df}_F = n - p - 1$；
+    \item 把全部 $p$ 个斜率设为 0 后的模型 $Y_i = \beta_0 + \varepsilon_i$，叫做\textbf{约简模型（Reduced Model）}。在这个只有截距的模型里，最佳拟合值就是样本均值 $\bar{Y}$，所以它的“残差平方和”正是 $\SSE_R = \sum (Y_i - \bar{Y})^2 = \SST$，残差自由度是 $\mathrm{df}_R = n - 1$；
+    \item 于是 $\SSR = \SST - \SSE$ 其实就是 \textbf{$\SSE_R - \SSE_F$（从约简模型升级到完整模型后，残差平方和减少了多少）}，而分子的自由度 $p$ 其实就是 \textbf{$\mathrm{df}_R - \mathrm{df}_F = (n-1) - (n-p-1)$（完整模型比约简模型多估计了多少个参数）}！
+\end{itemize}
+
+看穿了这一点，把“只有截距的模型”换成\textbf{任意一个少掉 $q$ 个变量的约简模型}，公式完全一模一样！
+具体来说，不妨把 $p$ 个自变量排好序，假设我们要检验\textbf{最后 $q$ 个自变量的系数同时为零}（其中 $1 \le q \le p$）：
+\[
+H_0: \beta_{p-q+1} = \beta_{p-q+2} = \dots = \beta_p = 0 \qquad \text{对} \qquad H_1: \text{这 } q \text{ 个系数不全为 } 0.
+\]
+我们分别用最小二乘法拟合两个模型：
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=2pt]
+    \item \textbf{完整模型（Full Model，$F$）：}包含全部 $p$ 个自变量（共 $p+1$ 个参数），得到残差平方和 $\SSE_F$，残差自由度为 $\mathrm{df}_F = n - p - 1$；
+    \item \textbf{约简模型（Reduced Model，$R$）：}在 $H_0$ 下删掉那 $q$ 个待检变量，只保留前 $p-q$ 个自变量（共 $p-q+1$ 个参数），得到残差平方和 $\SSE_R$，残差自由度为 $\mathrm{df}_R = n - (p - q) - 1 = n - p - 1 + q$。
+\end{enumerate}
+因为完整模型拥有约简模型的全部变量外加 $q$ 个新变量，样本内拟合只会更好、绝不会更差，故永远有 $\SSE_R \ge \SSE_F$。两者的差值记作\textbf{额外回归平方和（Extra SSR）}：
+\begin{equation}
+\label{eq:extra_ssr}
+\SSR(\text{后 } q \text{ 个变量} \mid \text{前 } p-q \text{ 个变量}) = \SSE_R - \SSE_F = \SSR_F - \SSR_R.
+\end{equation}
+为什么在 $H_0$ 下 $(\SSE_R - \SSE_F)/\sigma^2 \sim \chi^2_q$ 且与 $\SSE_F$ 独立？还是看第 6.1 节的正交坐标轴：前 $p-q+1$ 个正交方向 $(u_0, \dots, u_{p-q})$ 张成约简模型的列空间，所以 $\SSE_R = \sigma^2 \sum_{j=p-q+1}^{n-1} Z_j^2$；而完整模型的 $\SSE_F = \sigma^2 \sum_{j=p+1}^{n-1} Z_j^2$。两式相减，在 $H_0$（后 $q$ 个真实系数全为 0）下，正好只留下中间那 $q$ 个正交方向上的噪声坐标平方和：
+\[
+\frac{\SSE_R - \SSE_F}{\sigma^2} = \sum_{j=p-q+1}^p Z_j^2 \sim \chi^2_q,
+\]
+而且它只用 $(Z_{p-q+1}, \dots, Z_p)$，与只用 $(Z_{p+1}, \dots, Z_{n-1})$ 的 $\SSE_F/\sigma^2 \sim \chi^2_{n-p-1}$ 完全独立！因此我们得到万能的\textbf{部分 $F$ 检验公式}：
+\begin{equation}
+\label{eq:partial_F}
+\boxed{F = \frac{(\SSE_R - \SSE_F)/q}{\SSE_F/(n - p - 1)} = \frac{(\SSE_R - \SSE_F)/(\mathrm{df}_R - \mathrm{df}_F)}{\MSE_F} \sim F_{q,\, n-p-1} \quad (\text{在 } H_0 \text{ 下}).}
+\end{equation}
+\textbf{记忆口诀：}分子是“\textbf{（小模型 $\SSE$ $-$ 大模型 $\SSE$）$\div$ 相差的参数个数 $q$}”，分母永远是“\textbf{大模型的 $\MSE_F$}”！若 $F_{\mathrm{obs}} > F_{1-\alpha;\, q,\, n-p-1}$，则拒绝 $H_0$，说明这 $q$ 个变量整体上提供了显著的额外解释力，不能同时删掉。
+
+\subsection{为什么只检 1 个变量时“部分 $F = t^2$”？以及序贯平方和的顺序依赖}
+
+\begin{recallbox}[笔记 §8.4 的“为什么简单回归中 $F = t^2$？”]
+在一元笔记 §8.4 中，你证明了检验 $H_0: \beta_1 = 0$ 时，$t^2 = \dfrac{\widehat{\beta}_1^2}{S^2/S_{xx}} = \dfrac{\SSR}{\MSE} = F$，并且因为 $T \sim t_{n-2} \implies T^2 \sim F_{1,n-2}$，双侧 $t$ 检验与 $F$ 检验给出完全相同的 $p$ 值。
+\end{recallbox}
+
+在多元回归中，\textbf{整体 $F$ 检验不再等于某一个 $t_j^2$}（因为整体 $F$ 同时管 $p$ 个变量，自由度是 $(p, n-p-1)$）。但是，如果我们用部分 $F$ 检验去\textbf{只检验某 1 个变量}（即 $q = 1$，比如在保留其余 $p-1$ 个变量的前提下检验 $H_0: \beta_j = 0$），那么一元笔记 §8.4 的结论就完美复活了：
+\begin{equation}
+\label{eq:partial_F_eq_t2}
+\boxed{F_{\text{partial},\, j} = \frac{\SSE_{(-j)} - \SSE_F}{\MSE_F} = \left(\frac{\widehat{\beta}_j}{\SE(\widehat{\beta}_j)}\right)^2 = t_j^2 \sim F_{1,\, n-p-1}.}
+\end{equation}
+为什么 $\SSE_{(-j)} - \SSE_F$ 恰好等于 $\widehat{\beta}_j^2 / v_{jj}$？回顾我们在第 2.4 节学过的 FWL 定理和第 6.1 节的正交坐标：把 $x_j$ 放到最后一个位置正交化，得到的单位方向是 $u_p = r_{(j)} / \sqrt{\sum r_{i,(j)}^2}$；完整模型比删掉 $x_j$ 的约简模型多出来的那 1 个正交方向就是 $u_p$，所以残差平方和的减少量正是 $Y$ 在 $u_p$ 方向上的投影平方 $(u_p^T Y)^2 = \widehat{\beta}_j^2 \sum r_{i,(j)}^2 = \widehat{\beta}_j^2 / v_{jj}$！除以分母 $\MSE_F = S^2$，一秒钟就得到 $\dfrac{\widehat{\beta}_j^2}{S^2 v_{jj}} = t_j^2$！
+
+这也顺带帮我们理清了一个初学者极易混淆的概念——\textbf{序贯平方和（Sequential SS）为什么依赖变量进入模型的顺序}：
+以 $p=2$ 为例，总回归平方和 $\SSR(x_1, x_2) = \SST - \SSE(x_1, x_2)$ 是一个固定的数；但如果我们想把它拆成“$x_1$ 的贡献”加“$x_2$ 的贡献”，因为 $x_1$ 和 $x_2$ 通常不垂直（$S_{12} \neq 0$），它们有一块重叠的解释力：
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item \textbf{如果先放 $x_1$、后放 $x_2$：}先把重叠部分的功劳全算在先进门的 $x_1$ 头上，得到 $\SSR(x_1) = \SST - \SSE(x_1)$；后进门的 $x_2$ 只能分到额外贡献 $\SSR(x_2 \mid x_1) = \SSE(x_1) - \SSE(x_1, x_2)$。两者相加：
+    \[
+    \SSR(x_1, x_2) = \SSR(x_1) + \SSR(x_2 \mid x_1).
+    \]
+    \item \textbf{如果先放 $x_2$、后放 $x_1$：}重叠功劳全归先进门的 $x_2$，后进门的 $x_1$ 只分到 $\SSR(x_1 \mid x_2) = \SSE(x_2) - \SSE(x_1, x_2)$。两者相加：
+    \[
+    \SSR(x_1, x_2) = \SSR(x_2) + \SSR(x_1 \mid x_2).
+    \]
+\end{itemize}
+只要 $S_{12} \neq 0$，就有 $\SSR(x_1) \neq \SSR(x_1 \mid x_2)$，而且两个单变量回归平方和直接相加 $\SSR(x_1) + \SSR(x_2)$ \textbf{不等于} $\SSR(x_1, x_2)$！只有当两个自变量完全正交（$S_{12} = 0$）时，进入顺序才没有影响。
+
+\subsection{为什么会出现“整体 $F$ 极显著，但每个 $t$ 检验都不显著”？}
+
+在一元回归里，因为 $F = t^2$，整体 $F$ 检验和斜率 $t$ 检验永远同生共死，绝不可能发生矛盾。但在多元回归里，你经常会在软件输出或考题中撞见这样一个怪象：
+\begin{quote}
+模型的整体 $F$ 检验 $p$ 值小到 $0.0001$（极显著！），可是往下看系数表，$\widehat{\beta}_1, \widehat{\beta}_2, \dots, \widehat{\beta}_p$ 每一个单独的 $t$ 检验 $p$ 值全都大于 $0.20$（全都不显著！）
+\end{quote}
+为什么会这样？把第 2.6 节的方差膨胀、第 7.4 节的 $t$ 检验解读和本章的 $F$ 检验连起来，谜底其实非常简单：\textbf{这是多重共线性（自变量高度相关）最典型的临床症状！}
+\begin{itemize}[topsep=2pt, itemsep=2pt]
+    \item \textbf{为什么整体 $F$ 极显著？}因为 $x_1, x_2$ 合在一起组成的列空间确实能很好地预测 $Y$，$\SSR$ 很大、$\SSE$ 很小，说明“这伙变量里肯定有真本事”；
+    \item \textbf{为什么单个 $t_1, t_2$ 都不显著？}因为 $x_1$ 和 $x_2$ 高度重合（$r_{12}^2$ 接近 $1$）。当 $t_1$ 检验问“已经有了 $x_2$，再加一个几乎一样的 $x_1$ 能减少多少 $\SSE$”时，额外减少量 $\SSR(x_1 \mid x_2)$ 微乎其微（或者等价地说，方差膨胀因子 $\mathrm{VIF} = 1/(1-r_{12}^2)$ 把 $\SE(\widehat{\beta}_1)$ 撑得巨大），所以 $t_1$ 很小；同理 $t_2$ 也很小。
+\end{itemize}
+这就好比两个人一起抬起了一块 200 斤的大石头（整体 $F$ 极显著），但因为两人使劲的动作完全绑在一起，你无法从数据中分辨出到底是甲出的力还是乙出的力（单个 $t$ 都不显著）。
+
+\subsection{决定系数 $R^2$、相关系数关系与调整决定系数 $R_{\mathrm{adj}}^2$}
+
+\begin{recallbox}[笔记 §9 的 $R^2$ 与 $r_{xy}^2$]
+在一元笔记第 9 节中，当 $\SST > 0$ 时，定义决定系数 $R^2 = \dfrac{\SSR}{\SST} = 1 - \dfrac{\SSE}{\SST} \in [0, 1]$，并且证明了在带截距的简单线性回归中，$R^2 = r_{xy}^2$（$Y$ 与 $x$ 的样本相关系数平方）。你的笔记最后还特意留了一句伏笔：“\emph{这里的 $R^2 = r^2$ 是带截距简单线性回归的结论，不应直接照搬到一般多元回归。}”
+\end{recallbox}
+
+现在我们就来揭晓这句伏笔！在带截距的多元回归中，决定系数 $R^2$ 的定义与取值范围完全不变：
+\begin{equation}
+\label{eq:R2_def}
+\boxed{R^2 = \frac{\SSR}{\SST} = 1 - \frac{\SSE}{\SST}, \qquad 0 \le R^2 \le 1.}
+\end{equation}
+它依然衡量“相对于只用样本均值 $\bar{Y}$ 预测，拟合这个多元线性模型消除了多少比例的总平方误差”。但到了多元回归，$R^2$ 有两个必须掌握的新性质：
+
+\paragraph{性质 1：多元回归的 $R^2$ 等于谁的相关系数平方？等于 $[\corr(Y, \widehat{Y})]^2$！}
+在多元回归里有 $p$ 个自变量 $x_1, \dots, x_p$，$R^2$ 当然不再等于某一个单独的 $r_{x_j y}^2$（更不等于它们的和！）。但是，如果我们计算\textbf{观测值 $Y_i$ 与模型拟合值 $\widehat{Y}_i$ 之间的样本相关系数} $\corr(Y, \widehat{Y})$（注意 $\widehat{Y}_i$ 的样本均值也是 $\bar{Y}$）：
+\[
+\corr(Y, \widehat{Y}) = \frac{\sum_{i=1}^n (Y_i - \bar{Y})(\widehat{Y}_i - \bar{Y})}{\sqrt{\sum_{i=1}^n (Y_i - \bar{Y})^2 \sum_{i=1}^n (\widehat{Y}_i - \bar{Y})^2}} = \frac{\sum_{i=1}^n (Y_i - \bar{Y})(\widehat{Y}_i - \bar{Y})}{\sqrt{\SST \cdot \SSR}}.
+\]
+看分子：把 $Y_i - \bar{Y}$ 拆成 $(\widehat{Y}_i - \bar{Y}) + e_i$，由于残差与拟合偏移正交 $\sum e_i(\widehat{Y}_i - \bar{Y}) = 0$，分子瞬间化简为：
+\[
+\sum_{i=1}^n \big[(\widehat{Y}_i - \bar{Y}) + e_i\big](\widehat{Y}_i - \bar{Y}) = \sum_{i=1}^n (\widehat{Y}_i - \bar{Y})^2 + 0 = \SSR!
+\]
+代回上式，立即得到一个在任意带截距多元线性回归中都恒成立的漂亮结论：
+\begin{equation}
+\label{eq:R2_corr_Yhat}
+\corr(Y, \widehat{Y}) = \frac{\SSR}{\sqrt{\SST \cdot \SSR}} = \sqrt{\frac{\SSR}{\SST}} = \sqrt{R^2} \quad \Longrightarrow \quad \boxed{R^2 = \big[\corr(Y, \widehat{Y})\big]^2.}
+\end{equation}
+为什么在一元回归里它恰好又等于 $r_{xy}^2$？因为在一元回归里 $\widehat{Y}_i = \widehat{\beta}_0 + \widehat{\beta}_1 x_i$ 是 $x_i$ 的严格线性函数，所以 $\widehat{Y}$ 与 $Y$ 的相关系数绝对值就等于 $x$ 与 $Y$ 的相关系数绝对值 $|r_{xy}|$！
+
+\paragraph{性质 2：为什么往模型里多加变量，$R^2$ 永远只增不减？为什么要引入调整 $R^2$？}
+看着公式 $R^2 = 1 - \dfrac{\SSE}{\SST}$：对于同一批数据 $Y$，分母 $\SST$ 是固定不变的常数；而每当你往模型里新塞进一个自变量 $x_{p+1}$（哪怕是你掷骰子生成的纯随机数，比如学生的“身份证号末位”或“今天穿的袜子颜色”），最小二乘法在求最小值时，最差也可以把新变量的系数设成 $0$ 从而维持原来的 $\SSE$ 不变，而实际上总能顺手多拟合一点点随机噪声，让 $\SSE$ 变小一点！
+因此，\textbf{在样本内每增加一个自变量，$\SSE$ 单调不增，$R^2$ 单调不减}。这就意味着：\textbf{绝不能单凭“谁的 $R^2$ 大”来比较两个自变量个数不同的模型}！
+
+怎样修正这个偏袒复杂模型的毛病？统计学家想出了一个极自然的办法：既然 $\SSE$ 随着变量个数 $p$ 增加会“缩水”，而它的自由度 $n - p - 1$ 也在同步“缩水”，那我们别拿平方和 $\SSE$ 与 $\SST$ 直接比，改拿\textbf{各自除以自由度之后的均方} $\MSE = \dfrac{\SSE}{n-p-1}$ 与样本总方差 $s_y^2 = \dfrac{\SST}{n-1}$ 来比！这就定义了\textbf{调整决定系数（Adjusted $R^2$）}：
+\begin{equation}
+\label{eq:adj_R2}
+\boxed{R_{\mathrm{adj}}^2 = 1 - \frac{\SSE/(n - p - 1)}{\SST/(n - 1)} = 1 - \frac{\MSE}{s_y^2} = 1 - (1 - R^2)\frac{n - 1}{n - p - 1}.}
+\end{equation}
+请看式 \eqref{eq:adj_R2} 的机制：当你往模型里硬塞一个毫无用处的垃圾变量时，$\SSE$ 几乎没怎么减小，但分母自由度 $n - p - 1$ 却实打实地减了 $1$，导致均方误差 $\MSE = \SSE/(n-p-1)$ \textbf{反而变大}，$R_{\mathrm{adj}}^2$ \textbf{随之下降}！（事实上可以证明：新加入单个变量能让 $\MSE$ 减小、$R_{\mathrm{adj}}^2$ 上升，当且仅当该变量的单系数检验满足 $|t_j| > 1$，即部分 $F > 1$。）
+
+\paragraph{【做题常用换算】用 $R^2$ 直接写整体 $F$ 与部分 $F$ 统计量：}
+在很多考试题里，题目不直接给 $\SSE$，而是给你完整模型的 $R_F^2$ 和约简模型的 $R_R^2$。因为 $\SSR = \SST \cdot R^2$、$\SSE = \SST(1 - R^2)$，且 $\SSE_R - \SSE_F = \SST(R_F^2 - R_R^2)$，把分子分母同时除以 $\SST$，$\SST$ 直接约掉，得到极好用的 $R^2$ 版 $F$ 公式：
+\begin{equation}
+\label{eq:F_in_R2}
+\boxed{F_{\mathrm{overall}} = \frac{R^2 / p}{(1 - R^2)/(n - p - 1)}, \qquad F_{\mathrm{partial}} = \frac{(R_F^2 - R_R^2)/q}{(1 - R_F^2)/(n - p - 1)}.}
+\end{equation}
+
+\begin{exambox}[8 名学生数据的完整 ANOVA 表、序贯平方和、部分 $F$ 检验与 $R^2_{\mathrm{adj}}$]
+在表 \ref{tab:running_data} 的 8 名学生数据（$n=8,\ p=2$）中：
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, topsep=2pt, itemsep=3pt]
+    \item \textbf{完整二元模型的 ANOVA 表与整体 $F$ 检验：}\\
+    先由表 \ref{tab:running_data} 最后一行计算总平方和：
+    \[
+    \SST = \sum_{i=1}^8 (Y_i - 80)^2 = (-16)^2 + (-10)^2 + (-15)^2 + (-3)^2 + 3^2 + 15^2 + 10^2 + 16^2 = \mathbf{1180}.
+    \]
+    第 3.5 节已算出二元模型的残差平方和 $\SSE(x_1, x_2) = \mathbf{20}$，故回归平方和 $\SSR(x_1, x_2) = 1180 - 20 = \mathbf{1160}$。
+    \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lcccc}
+    \toprule
+    变异来源 & 平方和 SS & 自由度 df & 均方 MS & 整体 $F$ \\
+    \midrule
+    回归（$x_1, x_2$） & $1160$ & $2$ & $\MSR = 1160/2 = 580$ & $F = 580/4 = \mathbf{145.0}$ \\
+    残差 & $20$ & $5$ & $\MSE = 20/5 = 4$ & \\
+    \midrule
+    总计 & $1180$ & $7$ & & \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    在 $\alpha = 0.05$ 下，临界值 $F_{0.95;\,2,5} = 5.786$。因为 $F_{\mathrm{obs}} = 145.0 \gg 5.786$，强烈拒绝 $H_0: \beta_1 = \beta_2 = 0$。
+    \item \textbf{对比两种顺序的序贯平方和与部分 $F$ 检验（验证 $q=1$ 时 $F = t^2$）：}
+    \begin{itemize}[topsep=2pt, itemsep=2pt]
+        \item \textbf{只含 $x_1$ 的一元模型：}斜率 $\widetilde{\beta}_1 = S_{1y}/S_{11} = 200/40 = 5$，故 $\SSR(x_1) = \widetilde{\beta}_1^2 S_{11} = 25\times 40 = \mathbf{1000}$，残差平方和 $\SSE(x_1) = 1180 - 1000 = \mathbf{180}$。\\
+        在此基础上加入 $x_2$，额外回归平方和为 $\SSR(x_2 \mid x_1) = \SSE(x_1) - \SSE(x_1, x_2) = 180 - 20 = \mathbf{160}$（注意 $1000 + 160 = 1160 = \SSR(x_1, x_2)$）。\\
+        用部分 $F$ 公式 \eqref{eq:partial_F} 检验 $H_0: \beta_2 = 0$（$q=1$）：
+        \[
+        F_{\text{partial},\,2} = \frac{\big(\SSE(x_1) - \SSE(x_1, x_2)\big)/1}{\MSE_F} = \frac{160/1}{4} = \mathbf{40.0}.
+        \]
+        对照第 7.5 节算出的 $t_2 = 2\sqrt{10} \approx 6.3246$，其平方 $t_2^2 = (2\sqrt{10})^2 = \mathbf{40.0}$，分毫不差！
+        \item \textbf{只含 $x_2$ 的一元模型：}斜率 $\widetilde{\beta}_2 = S_{2y}/S_{22} = 140/20 = 7$，故 $\SSR(x_2) = 7^2 \times 20 = \mathbf{980}$，残差平方和 $\SSE(x_2) = 1180 - 980 = \mathbf{200}$。\\
+        在此基础上加入 $x_1$，额外回归平方和为 $\SSR(x_1 \mid x_2) = \SSE(x_2) - \SSE(x_1, x_2) = 200 - 20 = \mathbf{180}$（同样有 $980 + 180 = 1160 = \SSR(x_1, x_2)$；而且注意 $\SSR(x_1 \mid x_2) = 180$ 正好等于我们在第 2.4 节用 FWL 残差 $r$ 算出的 $\widehat{\beta}_1^2 \sum r_i^2 = 3^2 \times 20 = 180$！）。\\
+        用部分 $F$ 公式检验 $H_0: \beta_1 = 0$（$q=1$）：
+        \[
+        F_{\text{partial},\,1} = \frac{\big(\SSE(x_2) - \SSE(x_1, x_2)\big)/1}{\MSE_F} = \frac{180/1}{4} = \mathbf{45.0} = (3\sqrt{5})^2 = t_1^2!
+        \]
+    \end{itemize}
+    \item \textbf{计算 $R^2$ 与调整 $R_{\mathrm{adj}}^2$：}
+    \[
+    R^2 = \frac{\SSR}{\SST} = \frac{1160}{1180} = \frac{58}{59} \approx \mathbf{0.9831}, \qquad
+    R_{\mathrm{adj}}^2 = 1 - \frac{20/5}{1180/7} = 1 - \frac{28}{1180} = \frac{288}{295} \approx \mathbf{0.9763}.
+    \]
+    对比只含 $x_1$ 的一元模型：$R^2(x_1) = 1000/1180 \approx 0.8475$，$R_{\mathrm{adj}}^2(x_1) = 1 - \frac{180/6}{1180/7} = 1 - \frac{210}{1180} \approx 0.8220$。加入 $x_2$ 后，$R^2$ 和 $R_{\mathrm{adj}}^2$ 都大幅提升。
+\end{enumerate}
+\end{exambox}
+
+\newpage
+% ====================================================================
+\appendix
+\section{线性代数速查卡（本讲义用到的 7 条核心法则及一元对照）}
+\markboth{附录 A\quad 线性代数速查卡}{}
+% ====================================================================
+
+这张速查表汇总了多元线性回归推导中真正需要用到的全部线性代数法则。每当你看到一个矩阵符号觉得陌生时，直接看最右列“它在简单线性回归里对应什么”，就能瞬间找回感觉。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.38}
+\begin{tabular}{p{2.3cm}p{5.5cm}p{6.2cm}}
+\toprule
+\textbf{线代工具} & \textbf{矩阵定义与运算法则} & \textbf{在一元回归笔记里的原貌} \\
+\midrule
+1. 向量内积与模长 & $u^T v = \sum_{i=1}^n u_i v_i$；$\|u\|^2 = u^T u = \sum_{i=1}^n u_i^2$；$u \perp v \iff u^T v = 0$ & $\SSE = \sum e_i^2 = e^T e$；$\sum e_i = \one^T e = 0$；$\sum x_i e_i = x^T e = 0$ \\
+\midrule
+2. 矩阵乘向量 & 按行：$(Xb)_i = b_0 + \sum_{j=1}^p x_{ij}b_j$；\newline 按列：$Xb = b_0\one + b_1 x_{(1)} + \dots + b_p x_{(p)}$ & 把 $n$ 个方程 $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ 叠成 $Y = X\beta + \varepsilon$ \\
+\midrule
+3. 转置法则 & $(A^T)^T = A$；$\mathbf{(AB)^T = B^T A^T}$（倒序）；\newline $X^T X$ 永远是对称矩阵：$(X^T X)^T = X^T X$ & $X^T e = 0$ 把 $\one^T e = 0$ 和 $x_{(j)}^T e = 0$ 叠成一个列向量方程 \\
+\midrule
+4. 逆矩阵与 $2\times 2$ 求逆 & $A^{-1}A = AA^{-1} = I$；$(AB)^{-1} = B^{-1}A^{-1}$；\newline $\begin{pmatrix}a & b\\c & d\end{pmatrix}^{-1} = \frac{1}{ad-bc}\begin{pmatrix}d & -b\\-c & a\end{pmatrix}$ & 一元除以 $S_{xx} > 0$ $\longleftrightarrow$ 多元左乘 $(X^T X)^{-1}$；$X$ 不是方阵故无 $X^{-1}$ \\
+\midrule
+5. 列满秩与可逆性 & $X$ 的各列线性无关 $\iff Xd=0$ 只有零解 $d=0 \iff \rank(X) = p+1 \iff X^T X$ 可逆 & 一元 $S_{xx} > 0$（$x_i$ 不全相同）$\longleftrightarrow$ 多元无完全共线性 \\
+\midrule
+6. 正交投影矩阵 $H$ & $H = X(X^T X)^{-1}X^T$；满足对称 $H^T = H$、幂等 $H^2 = H$；$HX = X$，$(I-H)X = 0$，$H(I-H)=0$ & 笔记 §4.2 末尾：$\widehat{Y} = HY$，$e = (I-H)Y$，残差与拟合值垂直 $\widehat{Y}^T e = 0$ \\
+\midrule
+7. 随机向量期望与协方差 & $\E(AY) = A\E(Y)$；\newline $\Cov(AY) = A\Cov(Y)A^T$；\newline 当 $\Cov(Y)=\sigma^2 I$ 时，$\Cov(AY) = \sigma^2 AA^T$ & 笔记 §3.1：$\Var(c^T Y) = \sigma^2 c^T c = \sigma^2\sum c_i^2$；\newline 笔记 §3.2：$\Cov(a^T Y, c^T Y) = \sigma^2 a^T c$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ====================================================================
+\section{简单线性回归 $\leftrightarrow$ 多元线性回归公式总对照表}
+\markboth{附录 B\quad 一元与多元回归公式总对照表}{}
+% ====================================================================
+
+表 \ref{tab:master_formulas} 汇总了全书所有核心公式，并在最右列附上了“当教材把 $p$ 定义为含截距的参数总个数（口径 2）时”的写法换算，方便你在不同考卷和教材之间自由切换。
+
+\begin{table}[htbp]
+\centering
+\caption{简单线性回归与多元线性回归公式总对照表（含双口径换算）}
+\label{tab:master_formulas}
+\footnotesize
+\renewcommand{\arraystretch}{1.42}
+\begin{tabular}{p{2.3cm}p{4.3cm}p{5.1cm}p{2.3cm}}
+\toprule
+\textbf{项目} & \textbf{简单线性回归（$p=1$）} & \textbf{多元回归（口径 1：$p$ 个自变量，参数共 $p+1$ 个）} & \textbf{口径 2（参数共 $p$ 个）} \\
+\midrule
+模型方程 & $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ & $Y = X\beta + \varepsilon$，$X$ 为 $n\times(p+1)$ & $X$ 为 $n\times p$ \\
+最小二乘解 & $\widehat{\beta}_1 = \dfrac{S_{xy}}{S_{xx}},\ \widehat{\beta}_0 = \bar{Y} - \widehat{\beta}_1\bar{x}$ & $\widehat{\beta} = (X^T X)^{-1} X^T Y$ & 同左 \\
+FWL 偏斜率 & $\widehat{\beta}_1 = \dfrac{\sum (x_i-\bar{x})Y_i}{\sum (x_i-\bar{x})^2}$ & $\widehat{\beta}_j = \dfrac{\sum r_{i,(j)} Y_i}{\sum r_{i,(j)}^2}$（$r_{(j)}$ 为 $x_j$ 对其余变量残差） & 同左 \\
+拟合值与残差 & $\widehat{Y}_i = \widehat{\beta}_0 + \widehat{\beta}_1 x_i,\ e_i = Y_i - \widehat{Y}_i$ & $\widehat{Y} = HY,\ e = (I-H)Y,\ H = X(X^T X)^{-1}X^T$ & 同左 \\
+估计量分布 & $\widehat{\beta}_1 \sim N\!\left(\beta_1, \dfrac{\sigma^2}{S_{xx}}\right)$ & $\widehat{\beta} \sim N\!\big(\beta,\; \sigma^2(X^T X)^{-1}\big)$ & 同左 \\
+单系数方差 & $\Var(\widehat{\beta}_1) = \dfrac{\sigma^2}{S_{xx}}$ & $\Var(\widehat{\beta}_j) = \sigma^2 v_{jj} = \dfrac{\sigma^2}{S_{jj}(1 - R_j^2)}$ & 同左 \\
+误差方差无偏估计 & $S^2 = \MSE = \dfrac{\SSE}{n - 2}$ & $S^2 = \MSE = \dfrac{\SSE}{n - p - 1}$ & $S^2 = \dfrac{\SSE}{n - p}$ \\
+MLE 方差估计 & $\widehat{\sigma}^2_{\mathrm{MLE}} = \dfrac{\SSE}{n} = \dfrac{n-2}{n}S^2$ & $\widehat{\sigma}^2_{\mathrm{MLE}} = \dfrac{\SSE}{n} = \dfrac{n-p-1}{n}S^2$ & $\dfrac{n-p}{n}S^2$ \\
+卡方分布与独立 & $\dfrac{\SSE}{\sigma^2} \sim \chi^2_{n-2}$，且 $\indep (\widehat{\beta}_0,\widehat{\beta}_1)$ & $\dfrac{\SSE}{\sigma^2} \sim \chi^2_{n-p-1}$，且 $\indep \widehat{\beta}$ & $\chi^2_{n-p}$ \\
+单系数 $t$ 统计量 & $\dfrac{\widehat{\beta}_1 - \beta_1}{S/\sqrt{S_{xx}}} \sim t_{n-2}$ & $\dfrac{\widehat{\beta}_j - \beta_j}{S\sqrt{v_{jj}}} \sim t_{n-p-1}$ & $t_{n-p}$ \\
+线性组合 $t$ 统计量 & — & $\dfrac{c^T\widehat{\beta} - c^T\beta}{S\sqrt{c^T(X^T X)^{-1}c}} \sim t_{n-p-1}$ & $t_{n-p}$ \\
+新点杠杆值 $h_h$ & $h_h = \dfrac{1}{n} + \dfrac{(x_h - \bar{x})^2}{S_{xx}}$ & $h_h = x_h^T(X^T X)^{-1}x_h = \dfrac{1}{n} + d_h^T \mathbf{S}^{-1} d_h$ & 同左 \\
+平均响应 $\mu_h$ 的 CI & $\widehat{\mu}_h \pm t_{1-\alpha/2,\,n-2}\, S\sqrt{h_h}$ & $x_h^T\widehat{\beta} \pm t_{1-\alpha/2,\,n-p-1}\, S\sqrt{h_h}$ & $t_{1-\alpha/2,\,n-p}$ \\
+新观测 $Y_h^{\mathrm{new}}$ 的 PI & $\widehat{\mu}_h \pm t_{1-\alpha/2,\,n-2}\, S\sqrt{1 + h_h}$ & $x_h^T\widehat{\beta} \pm t_{1-\alpha/2,\,n-p-1}\, S\sqrt{1 + h_h}$ & $t_{1-\alpha/2,\,n-p}$ \\
+整体 $F$ 统计量 & $F = \dfrac{\SSR/1}{\SSE/(n-2)} \sim F_{1,\,n-2}$ & $F = \dfrac{\SSR/p}{\SSE/(n-p-1)} \sim F_{p,\,n-p-1}$ & $F_{p-1,\,n-p}$ \\
+部分 $F$ 统计量 & — & $F = \dfrac{(\SSE_R - \SSE_F)/q}{\SSE_F/(n-p-1)} \sim F_{q,\,n-p-1}$ & 分母 df 为 $n-p$ \\
+决定系数与调整 $R^2$ & $R^2 = \dfrac{\SSR}{\SST} = r_{xy}^2$ & $R^2 = [\corr(Y,\widehat{Y})]^2$，$R_{\mathrm{adj}}^2 = 1 - \dfrac{\SSE/(n-p-1)}{\SST/(n-1)}$ & 分母 $n-p$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+% ====================================================================
+\section{从一元升多元的十大易错陷阱清单}
+\markboth{附录 C\quad 十大易错陷阱清单}{}
+% ====================================================================
+
+\begin{enumerate}[label=\textbf{陷阱 \arabic*：}, leftmargin=4.5em, topsep=3pt, itemsep=4pt]
+    \item \textbf{忘了截距对应的全 $1$ 列，把设计矩阵 $X$ 的列数当成 $p$。}\\
+    带截距模型有 $p$ 个自变量，但未知参数有 $\beta_0, \beta_1, \dots, \beta_p$ 共 $\mathbf{p+1}$ 个！因此 $X$ 是 $n\times (p+1)$，$X^T X$ 是 $(p+1)\times(p+1)$，残差自由度是 $n - (p+1) = n - p - 1$。
+    \item \textbf{把 $(X^T X)^{-1} X^T Y$ 非法“化简”成 $X^{-1} (X^T)^{-1} X^T Y = X^{-1} Y$。}\\
+    当 $n > p+1$ 时，$X$ 是长方形矩阵，没有逆矩阵！$(X^T X)^{-1}$ 是一个不可拆分的整体。
+    \item \textbf{误以为多元回归的系数等于“分别对每个变量做一元回归再拼起来”。}\\
+    由第 2.5 节式 \eqref{eq:ovb_sample}，一元斜率 $\widetilde{\beta}_1 = \widehat{\beta}_1 + \widehat{\beta}_2(S_{12}/S_{11})$。只要自变量之间不垂直（$S_{12} \neq 0$），多元偏斜率 $\widehat{\beta}_1$ 就与一元斜率 $\widetilde{\beta}_1$ 不同。
+    \item \textbf{在解释 $\widehat{\beta}_j$ 时漏掉“控制模型中其余自变量不变”这一前缀，或把偏效应等同于因果效应。}\\
+    $\widehat{\beta}_j$ 只是控制了\textbf{当前已放入模型的变量}后的条件均值变化率；如果模型外还有未观测到的混杂因素，它依然不是因果效应。
+    \item \textbf{计算 $\widehat{\beta}_1 - \widehat{\beta}_2$ 等线性组合的方差时，漏掉非对角线上的协方差项。}\\
+    必须从协方差矩阵 $\sigma^2(X^T X)^{-1}$ 的非对角线上读取 $\Cov(\widehat{\beta}_1, \widehat{\beta}_2) = \sigma^2 [(X^T X)^{-1}]_{12}$，使用完整公式：
+    \[
+    \Var(\widehat{\beta}_1 - \widehat{\beta}_2) = \Var(\widehat{\beta}_1) + \Var(\widehat{\beta}_2) - 2\Cov(\widehat{\beta}_1, \widehat{\beta}_2).
+    \]
+    \item \textbf{把一元回归的“整体 $F = t^2$”照搬到多元回归。}\\
+    在多元回归里，整体 $F$ 检验全部 $p$ 个斜率，不等于任何一个 $t_j^2$；只有检验\textbf{单个}系数（$q=1$）的\textbf{部分 $F$ 统计量}才满足 $F_{\text{partial},\,j} = t_j^2$。
+    \item \textbf{看到两三个变量的单个 $t$ 检验都不显著，就直接把它们同时删掉。}\\
+    在共线性下，两个变量可能互为替身，单删谁都没事，同时删掉却会丢失关键信息。要同时删去 $q \ge 2$ 个变量，必须先做自由度为 $(q, n-p-1)$ 的\textbf{部分 $F$ 检验}。
+    \item \textbf{直接用未调整的 $R^2$ 比较含不同个数自变量的模型。}\\
+    加变量永远不会让样本内 $\SSE$ 变大、永远不会让 $R^2$ 下降。比较不同维度的模型应看调整 $R_{\mathrm{adj}}^2$、部分 $F$ 检验或交叉验证误差。
+    \item \textbf{误以为只要每个自变量 $x_{hj}$ 都在样本最小最大值之间，就不算外推。}\\
+    忽略了自变量之间的相关性会导致\textbf{隐性外推}，应通过杠杆值 $h_h = x_h^T(X^T X)^{-1}x_h$ 判断新点是否远离数据云。
+    \item \textbf{混淆两层假设的作用范围。}\\
+    OLS 的无偏性、$\Cov(\widehat{\beta}) = \sigma^2(X^T X)^{-1}$ 以及 $\E(S^2) = \sigma^2$ \textbf{只需要基本二阶矩假设}；而 $\widehat{\beta}$ 的正态性、$\SSE/\sigma^2$ 的卡方分布、$\widehat{\beta} \indep S^2$ 以及精确的 $t$、$F$ 分布\textbf{才需要正态假设}。
+\end{enumerate}
+
+\newpage
+% ====================================================================
+\section{分层自测习题与详细解答}
+\markboth{附录 D\quad 分层自测习题与详细解答}{}
+% ====================================================================
+
+\subsection*{第一部分：题目}
+
+\begin{enumerate}[label=\textbf{题 \arabic*.}, leftmargin=3.2em, topsep=4pt, itemsep=6pt]
+    \item \textbf{（概念与矩阵维数核对）}设样本量 $n = 25$，用 $p = 3$ 个自变量 $x_1, x_2, x_3$ 拟合带截距的多元线性回归模型 $Y = X\beta + \varepsilon$。
+    \begin{enumerate}[label=(\alph*)]
+        \item 请依次写出 $Y,\ X,\ \beta,\ X^T X,\ (X^T X)^{-1},\ H = X(X^T X)^{-1}X^T$ 的行数与列数（维数）；
+        \item 写出该模型的残差自由度、整体 $F$ 检验的分子与分母自由度；
+        \item 若要同时检验 $H_0: \beta_2 = \beta_3 = 0$，对应的部分 $F$ 统计量的分子与分母自由度分别是多少？
+    \end{enumerate}
+
+    \item \textbf{（一元与多元斜率对比及 FWL 理解）}在研究某商品销量 $Y$ 与广告投入 $x_1$、促销折扣力度 $x_2$ 的关系时，由于商家往往在加大广告投入的同时也加大促销折扣，样本中 $S_{12} > 0$。已知在二元回归模型中算得 $\widehat{\beta}_1 > 0$、$\widehat{\beta}_2 > 0$。
+    \begin{enumerate}[label=(\alph*)]
+        \item 如果分析者漏掉了促销折扣 $x_2$，只用销量 $Y$ 对广告投入 $x_1$ 做简单线性回归，得到的斜率 $\widetilde{\beta}_1$ 会比二元回归的 $\widehat{\beta}_1$ 更大还是更小？为什么？
+        \item 设把 $x_1$ 对 $x_2$ 做简单线性回归的决定系数为 $r_{12}^2 = 0.75$。假定真实噪声方差 $\sigma^2$ 相同，二元回归中 $\widehat{\beta}_1$ 的方差是只做一元回归时 $\widetilde{\beta}_1$ 方差的多少倍？
+    \end{enumerate}
+
+    \item \textbf{（综合手算贯通题）}在样本量 $n = 10$ 的数据上拟合带截距的二元回归模型 $Y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \varepsilon_i$。已知 $\SST = 500$，只含 $x_1$ 的一元回归残差平方和为 $\SSE(x_1) = 198$；放入 $x_1, x_2$ 后的二元回归得到：
+    \[
+    \widehat{\beta} = \begin{pmatrix} 10 \\ 4 \\ -2.4 \end{pmatrix}, \qquad
+    \SSE(x_1, x_2) = 126, \qquad
+    (X^T X)^{-1} = \begin{pmatrix}
+    0.50 & -0.05 & -0.05 \\
+    -0.05 & 0.02 & -0.01 \\
+    -0.05 & -0.01 & 0.08
+    \end{pmatrix}.
+    \]
+    \begin{enumerate}[label=(\alph*)]
+        \item 求二元模型的均方误差 $S^2 = \MSE$、决定系数 $R^2$、调整决定系数 $R_{\mathrm{adj}}^2$ 以及整体 $F$ 统计量；
+        \item 求 $\widehat{\beta}_1$ 和 $\widehat{\beta}_2$ 的标准误，以及检验 $H_0: \beta_2 = 0$ 的 $t_2$ 统计量；
+        \item 用部分 $F$ 检验公式计算检验 $H_0: \beta_2 = 0$ 的部分 $F$ 统计量，并验证它是否等于你在 (b) 中算出的 $t_2^2$；
+        \item 求线性组合 $\beta_1 + \beta_2$ 的点估计与标准误 $\SE(\widehat{\beta}_1 + \widehat{\beta}_2)$。
+    \end{enumerate}
+
+    \item \textbf{（推导与证明题：从一元自然延伸）}设带截距多元线性回归模型 $Y = X\beta + \varepsilon$ 满足 $\E(\varepsilon)=0,\ \Cov(\varepsilon)=\sigma^2 I_n$，且 $X$ 列满秩。记帽子矩阵 $H = X(X^T X)^{-1}X^T$，拟合值向量 $\widehat{Y} = HY$，残差向量 $e = (I_n - H)Y$。
+    \begin{enumerate}[label=(\alph*)]
+        \item 利用第 5 章的协方差矩阵法则 $\Cov(AY) = \sigma^2 AA^T$，求拟合值向量 $\widehat{Y}$ 的协方差矩阵 $\Cov(\widehat{Y})$ 和残差向量 $e$ 的协方差矩阵 $\Cov(e)$（化简到只含 $\sigma^2, I_n, H$）；
+        \item 求拟合值向量与残差向量之间的交叉协方差矩阵 $\Cov(\widehat{Y}, e) = \E\big[(\widehat{Y}-\E\widehat{Y})(e-\E e)^T\big]$，并说明在正态假设下这意味着什么。
+    \end{enumerate}
+\end{enumerate}
+
+\bigskip
+\hrule
+\bigskip
+
+\subsection*{第二部分：详细解答}
+
+\begin{enumerate}[label=\textbf{题 \arabic* 解答：}, leftmargin=4.8em, topsep=4pt, itemsep=6pt]
+    \item
+    \begin{enumerate}[label=(\alph*)]
+        \item $n=25,\ p=3$，含截距共 $p+1 = 4$ 个参数。故：$Y$ 为 $25\times 1$；$X$ 为 $25\times 4$；$\beta$ 为 $4\times 1$；$X^T X$ 为 $4\times 4$；$(X^T X)^{-1}$ 为 $4\times 4$；帽子矩阵 $H = X(X^T X)^{-1}X^T$ 为 $25\times 25$。
+        \item 残差自由度为 $n - p - 1 = 25 - 3 - 1 = \mathbf{21}$；整体 $F$ 检验的自由度为 $(p,\, n-p-1) = \mathbf{(3,\, 21)}$。
+        \item 同时检验 $\beta_2 = \beta_3 = 0$ 涉及 $q = 2$ 个约束（约简模型只保留 $x_1$，删去 2 个变量），故部分 $F$ 统计量的自由度为 $(q,\, n-p-1) = \mathbf{(2,\, 21)}$。
+    \end{enumerate}
+
+    \item
+    \begin{enumerate}[label=(\alph*)]
+        \item 由第 2.5 节遗漏变量关系式 \eqref{eq:ovb_sample}：$\widetilde{\beta}_1 = \widehat{\beta}_1 + \widehat{\beta}_2 \dfrac{S_{12}}{S_{11}}$。因为 $S_{11} > 0,\ S_{12} > 0$ 且 $\widehat{\beta}_2 > 0$，第二项 $\widehat{\beta}_2(S_{12}/S_{11}) > 0$，故 \textbf{$\widetilde{\beta}_1 > \widehat{\beta}_1$}（一元回归把伴随广告一起增加的促销折扣带来的销量提升也算在了广告头上，高估了广告的直接效应）。
+        \item 由第 2.6 节方差膨胀公式 \eqref{eq:var_vif_p2}，$\Var(\widehat{\beta}_1) = \dfrac{\sigma^2}{S_{11}(1 - r_{12}^2)} = \Var(\widetilde{\beta}_1)\cdot \mathrm{VIF}_1$，其中 $\mathrm{VIF}_1 = \dfrac{1}{1 - 0.75} = \mathbf{4}$ 倍（标准误变为原来的 $\sqrt{4} = 2$ 倍）。
+    \end{enumerate}
+
+    \item
+    \begin{enumerate}[label=(\alph*)]
+        \item $n = 10,\ p = 2$，残差自由度 $\mathrm{df}_E = 10 - 2 - 1 = 7$，总自由度 $\mathrm{df}_T = 9$，回归自由度 $\mathrm{df}_R = 2$。
+        \begin{itemize}[topsep=1pt, itemsep=1pt]
+            \item $S^2 = \MSE = \dfrac{\SSE(x_1, x_2)}{7} = \dfrac{126}{7} = \mathbf{18}$，故 $S = \sqrt{18} = 3\sqrt{2} \approx 4.2426$；
+            \item $\SSR(x_1, x_2) = \SST - \SSE(x_1, x_2) = 500 - 126 = 374$，$\MSR = 374 / 2 = 187$；
+            \item 整体 $F = \dfrac{\MSR}{\MSE} = \dfrac{187}{18} \approx \mathbf{10.389}$；
+            \item $R^2 = \dfrac{374}{500} = \mathbf{0.748}$；$R_{\mathrm{adj}}^2 = 1 - \dfrac{126/7}{500/9} = 1 - \dfrac{18}{500/9} = 1 - 0.324 = \mathbf{0.676}$。
+        \end{itemize}
+        \item 从 $(X^T X)^{-1}$ 主对角线读取 $v_{11} = 0.02$，$v_{22} = 0.08$：
+        \begin{itemize}[topsep=1pt, itemsep=1pt]
+            \item $\SE(\widehat{\beta}_1) = \sqrt{S^2 v_{11}} = \sqrt{18 \times 0.02} = \sqrt{0.36} = \mathbf{0.6}$；
+            \item $\SE(\widehat{\beta}_2) = \sqrt{S^2 v_{22}} = \sqrt{18 \times 0.08} = \sqrt{1.44} = \mathbf{1.2}$；
+            \item 检验 $H_0: \beta_2 = 0$ 的 $t$ 统计量：$t_2 = \dfrac{\widehat{\beta}_2}{\SE(\widehat{\beta}_2)} = \dfrac{-2.4}{1.2} = \mathbf{-2.0}$。
+        \end{itemize}
+        \item 检验 $H_0: \beta_2 = 0$ 时，约简模型为只含 $x_1$ 的一元模型（$\SSE_R = \SSE(x_1) = 198$，完整模型 $\SSE_F = 126$，相差参数个数 $q = 1$）：
+        \[
+        F_{\text{partial},\,2} = \frac{(\SSE_R - \SSE_F)/1}{\MSE_F} = \frac{198 - 126}{18} = \frac{72}{18} = \mathbf{4.0}.
+        \]
+        对照 (b) 中算出的 $t_2 = -2.0$，有 $t_2^2 = (-2.0)^2 = \mathbf{4.0} = F_{\text{partial},\,2}$，完全相等！
+        \item 点估计为 $\widehat{\beta}_1 + \widehat{\beta}_2 = 4 + (-2.4) = \mathbf{1.6}$。读取非对角元 $v_{12} = -0.01$，注意这里是\textbf{加号} $\widehat{\beta}_1 + \widehat{\beta}_2$，故方差中协方差项为 $+2 v_{12}$：
+        \begin{align*}
+        \SE(\widehat{\beta}_1 + \widehat{\beta}_2) &= \sqrt{S^2 (v_{11} + v_{22} + 2 v_{12})} = \sqrt{18 \times (0.02 + 0.08 + 2\times (-0.01))} \\
+        &= \sqrt{18 \times 0.08} = \sqrt{1.44} = \mathbf{1.2}.
+        \end{align*}
+    \end{enumerate}
+
+    \item
+    \begin{enumerate}[label=(\alph*)]
+        \item 利用第 4.2 节帽子矩阵 $H$ 与残差投影矩阵 $I_n - H$ 的\textbf{对称性}（$H^T = H$）和\textbf{幂等性}（$H^2 = H$，$(I_n - H)^2 = I_n - H$）：
+        \begin{align*}
+        \Cov(\widehat{Y}) &= \Cov(HY) = \sigma^2 H H^T = \sigma^2 H^2 = \mathbf{\sigma^2 H}, \\
+        \Cov(e) &= \sigma^2 (I_n - H)(I_n - H)^T = \sigma^2 (I_n - H)^2 = \mathbf{\sigma^2 (I_n - H)}.
+        \end{align*}
+        （顺便看主对角线第 $i$ 个元素：$\Var(\widehat{Y}_i) = \sigma^2 h_{ii}$，$\Var(e_i) = \sigma^2(1 - h_{ii})$，两个方差加起来刚好是 $\Var(Y_i) = \sigma^2$！）
+        \item 注意 $\widehat{Y} - \E(\widehat{Y}) = H(Y - X\beta) = H\varepsilon$，而 $e - \E(e) = (I_n - H)Y - 0 = (I_n - H)\varepsilon$（因为 $(I_n - H)X = 0$）。利用 $H(I_n - H) = 0$：
+        \[
+        \Cov(\widehat{Y}, e) = \E\!\big[H\varepsilon \varepsilon^T (I_n - H)^T\big] = H\,\underbrace{\E(\varepsilon\varepsilon^T)}_{=\sigma^2 I_n}\,(I_n - H) = \sigma^2 H(I_n - H) = \mathbf{0}.
+        \]
+        在正态假设 $\varepsilon \sim N(0, \sigma^2 I_n)$ 下，$(\widehat{Y}, e)$ 是正态向量的线性变换，服从联合正态分布；零交叉协方差矩阵意味着\textbf{整个拟合值向量 $\widehat{Y}$ 与整个残差向量 $e$ 相互独立}（$\widehat{Y} \indep e$），这正是我们做残差图（以 $\widehat{Y}_i$ 为横轴、$e_i$ 为纵轴）检查模型假设时，理想状态下两点云应当毫无趋势、互不相关的理论根基！
+    \end{enumerate}
+\end{enumerate}
+
+\end{document}
